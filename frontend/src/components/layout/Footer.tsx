@@ -15,6 +15,7 @@ const footerLinks = {
   ],
   support: [
     { label: 'shivagst2307@gmail.com', href: 'mailto:shivagst2307@gmail.com' },
+    { label: '8892981500', href: 'tel:8892981500' },
     // { label: '+91 98765 43210', href: 'tel:+919876543210' },
   ],
 };

@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import type { Product } from '@/lib/api';
-import { useCart } from '@/context/cart-context';
+// import { useCart } from '@/context/cart-context';
 import {
     getProductArtisanDetails,
     type DemoProduct,
@@ -15,14 +14,14 @@ import { getImageUrl } from '@/lib/images';
 import { SpiceLevelIndicator } from './SpiceLevelIndicator';
 
 export function ProductCard({ product }: { product: Product }) {
-    const { addItem } = useCart();
+    // const { addItem } = useCart();
     const variants: ProductVariant[] | undefined =
         (product as DemoProduct).variants;
-    const [variantIdx, setVariantIdx] = useState(0);
+    // const [variantIdx, setVariantIdx] = useState(0);
 
     const artisan = getProductArtisanDetails(product);
-    const activeVariant = variants && variants.length > 0 ? variants[variantIdx] : undefined;
-    const priceToDisplay = activeVariant ? activeVariant.price : Number(product.price);
+    // const activeVariant = variants && variants.length > 0 ? variants[variantIdx] : undefined;
+    const priceToDisplay = variants && variants.length > 0 ? variants[0].price : Number(product.price);
     const minPrice = variants && variants.length > 0
         ? Math.min(...variants.map((v) => v.price))
         : Number(product.price);
@@ -103,7 +102,7 @@ export function ProductCard({ product }: { product: Product }) {
                         */}
 
                         {/* Weight Variants Pill selector */}
-                        {variants && variants.length > 1 && (
+                        {/* {variants && variants.length > 1 && (
                             <div
                                 className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-stone-200"
                                 onClick={(e) => e.preventDefault()}
@@ -127,11 +126,11 @@ export function ProductCard({ product }: { product: Product }) {
                                     </button>
                                 ))}
                             </div>
-                        )}
+                        )} */}
                     </div>
 
                     {/* Quick Add Button */}
-                    <button
+                    {/* <button
                         type="button"
                         onClick={(e) => {
                             e.preventDefault();
@@ -141,8 +140,8 @@ export function ProductCard({ product }: { product: Product }) {
                         className="mt-2.5 w-full py-2 px-3 rounded-lg bg-stone-900 hover:bg-red-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 active:scale-[0.98]"
                     >
                         <span>+ Add to Tasting Vault</span>
-                        {/* PRICE HIDDEN <span className="text-stone-300 font-normal">({formatPrice(priceToDisplay)})</span> */}
-                    </button>
+                        <span className="text-stone-300 font-normal">({formatPrice(priceToDisplay)})</span>
+                    </button> */}
                 </div>
             </Card>
         </Link>
