@@ -1,22 +1,24 @@
 import type { Metadata } from 'next';
-import { Karla, Playfair_Display_SC } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
 import { Header, Footer } from '@/components/layout';
 import { CartDrawer } from '@/components/layout/CartDrawer';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 
-const karla = Karla({
+const karla = localFont({
+  src: '../../public/fonts/Karla-400-700.woff2',
   variable: '--font-karla',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: '400 700',
   display: 'swap',
 });
 
-const playfairDisplaySC = Playfair_Display_SC({
+const playfairDisplaySC = localFont({
+  src: [
+    { path: '../../public/fonts/PlayfairDisplaySC-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../public/fonts/PlayfairDisplaySC-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-playfair',
-  subsets: ['latin'],
-  weight: ['400', '700'],
   display: 'swap',
 });
 
