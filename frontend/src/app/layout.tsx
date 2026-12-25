@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
-import { Karla } from 'next/font/google';
+import { Karla, Playfair_Display_SC } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
-import { Header } from '@/components/layout';
-import { Footer } from '@/components/layout';
+import { Header, Footer } from '@/components/layout';
 import { CartDrawer } from '@/components/layout/CartDrawer';
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 
 const karla = Karla({
   variable: '--font-karla',
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+});
+
+const playfairDisplaySC = Playfair_Display_SC({
+  variable: '--font-playfair',
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
@@ -26,6 +34,13 @@ export const metadata: Metadata = {
     type: 'website',
   },
   robots: { index: true, follow: true },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({
@@ -34,16 +49,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@400;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body
-        className={`${karla.variable} antialiased flex flex-col min-h-screen`}
-      >
+    <html lang="en" className={`${karla.variable} ${playfairDisplaySC.variable}`}>
+      <body className="antialiased flex flex-col min-h-screen">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-primary focus:text-white focus:rounded-md"
@@ -56,6 +63,7 @@ export default function RootLayout({
           <Footer />
           <CartDrawer />
         </Providers>
+        <GoogleAnalytics />
       </body>
     </html>
   );

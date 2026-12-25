@@ -8,6 +8,7 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/components/ui/Toast';
 import { formatPrice } from '@/lib/format';
 import { getImageUrl } from '@/lib/images';
+import { trackCallToOrder } from '@/lib/analytics';
 
 export default function CartPage() {
     const { isAuthenticated } = useAuth();
@@ -48,7 +49,7 @@ export default function CartPage() {
         }
     };
 
-    const deliveryFee = total >= 500 ? 0 : 50;
+    const deliveryFee = total >= 750 ? 0 : 50;
     const grandTotal = total + deliveryFee;
 
     if (isLoading) {
@@ -98,9 +99,11 @@ export default function CartPage() {
                                                 loading="lazy"
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center">
-                                                <span className="text-3xl">🍌</span>
-                                            </div>
+                                            <img
+                                                src="/placeholder-product.svg"
+                                                alt={item.product.name}
+                                                className="w-full h-full object-contain p-4 opacity-50"
+                                            />
                                         )}
                                     </Link>
 
@@ -175,58 +178,53 @@ export default function CartPage() {
 
                     {/* Order Summary */}
                     <div className="lg:col-span-1">
-                        <Card className="sticky top-24" padding="lg">
-                            <h3 className="text-lg font-bold text-slate-900 mb-6">Order Summary</h3>
+                        <Card className="sticky top-28" padding="lg">
+                            <h3 className="text-lg font-bold text-stone-900 mb-6 font-display">Order Summary</h3>
                             <div className="space-y-4">
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Subtotal ({itemCount} items)</span>
-                                    <span>{/* PRICE HIDDEN {formatPrice(total)} */}</span>
+                                <div className="flex justify-between text-stone-600 text-sm">
+                                    <span>Items in cart</span>
+                                    <span className="font-semibold text-stone-900 tabular-nums">{itemCount}</span>
                                 </div>
-                                <div className="flex justify-between text-slate-600">
+                                <div className="flex justify-between text-stone-600 text-sm">
                                     <span>Delivery</span>
-                                    <span className={`font-medium ${deliveryFee === 0 ? 'text-green-600' : 'text-slate-900'}`}>
-                                        {deliveryFee === 0 ? 'FREE' : '—' /* PRICE HIDDEN: formatPrice(deliveryFee) */}
+                                    <span className={`font-medium ${deliveryFee === 0 ? 'text-emerald-700' : 'text-stone-900'}`}>
+                                        {deliveryFee === 0 ? 'FREE' : 'Same-Day BLR' /* PRICE HIDDEN: formatPrice(deliveryFee) */}
                                     </span>
                                 </div>
                                 {deliveryFee === 0 && (
-                                    <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 px-3 py-2 rounded-lg">
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                                        Free delivery applied!
+                                    <div className="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg">
+                                        <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                                        Free express delivery applied
                                     </div>
                                 )}
-                                <div className="border-t border-slate-200 pt-4 flex justify-between items-center">
-                                    <span className="font-semibold text-slate-900">Total</span>
+                                {/* PRICE HIDDEN
+                                <div className="border-t border-stone-200 pt-4 flex justify-between items-center">
+                                    <span className="font-semibold text-stone-900">Total</span>
                                     <span className="text-2xl font-bold text-red-600" id="cart-total">
-                                        {/* PRICE HIDDEN {formatPrice(grandTotal)} */}
+                                        {formatPrice(grandTotal)}
                                     </span>
                                 </div>
+                                */}
                             </div>
 
-                            {total < 500 && (
-                                <div className="mt-4 px-4 py-3 bg-red-50 text-red-700 text-sm rounded-xl flex items-center gap-2">
-                                    <span>🎁</span>
-                                    Add {/* PRICE HIDDEN {formatPrice(500 - total)} */} more for free delivery!
+                            {total < 750 && (
+                                <div className="mt-4 px-4 py-3 bg-amber-50 border border-amber-200/80 text-amber-900 text-xs rounded-xl flex items-center gap-2">
+                                    <svg className="w-4 h-4 text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25" />
+                                    </svg>
+                                    <span>Free express delivery available on orders over ₹750.</span>
                                 </div>
                             )}
 
                             <div className="mt-6">
-                                {isAuthenticated ? (
-                                    <Link href="/checkout">
-                                        <Button id="checkout-btn" variant="primary" fullWidth size="lg" rightIcon={
-                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                                            </svg>
-                                        }>
-                                            Proceed to Checkout
-                                        </Button>
-                                    </Link>
-                                ) : (
-                                    <Link href="/login?redirect=/cart">
-                                        <Button id="login-checkout-btn" variant="primary" fullWidth size="lg">
-                                            Login to Checkout
-                                        </Button>
-                                    </Link>
-                                )}
+                                <a
+                                    href="tel:8892981500"
+                                    onClick={() => trackCallToOrder(itemCount, grandTotal, 'cart_page')}
+                                >
+                                    <Button id="checkout-btn" variant="primary" fullWidth size="lg">
+                                        Call to Order: 8892981500
+                                    </Button>
+                                </a>
                             </div>
 
                             <div className="mt-4 flex items-center justify-center gap-2 text-sm text-slate-500">

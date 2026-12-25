@@ -27,6 +27,10 @@ export function useCountUp(end: number, duration = 2000, startOnView = true) {
 
   useEffect(() => {
     if (!started) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(end);
+      return;
+    }
     let startTime: number | null = null;
     let raf: number;
 

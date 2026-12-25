@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: Product }) {
                             <img
                                 src={getImageUrl(product.images[0])}
                                 alt={product.name}
-                                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                                className="w-full h-full object-cover"
                                 loading="lazy"
                             />
                         ) : (
@@ -80,9 +80,17 @@ export function ProductCard({ product }: { product: Product }) {
                     </div>
                 </div>
 
-                {/* Bottom Section: Weight options & Price */}
-                <div className="px-4 pb-4 pt-1 border-t border-stone-100 bg-stone-50/50">
+                {/* Bottom Section: Pack weights & view cue (prices hidden) */}
+                <div className="px-4 py-3 border-t border-stone-100 bg-stone-50/50">
                     <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-stone-500 font-body truncate">
+                            {variants && variants.length > 0
+                                ? variants.map((v) => v.label).join(' · ')
+                                : 'Fresh small batch'}
+                        </span>
+                        <span className="text-[11px] font-semibold text-red-700 group-hover:text-red-800 shrink-0 font-body">
+                            View →
+                        </span>
                         {/* PRICE HIDDEN
                         <div>
                             <span className="text-[10px] uppercase font-semibold text-stone-400 tracking-wider block">

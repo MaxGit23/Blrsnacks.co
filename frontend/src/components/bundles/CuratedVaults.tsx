@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useCart } from '@/context/cart-context';
-import { formatPrice } from '@/lib/format';
+// import { useCart } from '@/context/cart-context';
 
 interface Bundle {
     id: string;
@@ -10,10 +9,8 @@ interface Bundle {
     tagline: string;
     description: string;
     items: string[];
-    price: number;
-    originalPrice: number;
+    image: string;
     badge: string;
-    highlight: string;
     productIdForAdd: string;
 }
 
@@ -23,37 +20,33 @@ const CURATED_BUNDLES: Bundle[] = [
         title: 'The Bangalore Heritage Box',
         tagline: '6 Regional Masterpieces · 1 Curated Box',
         description:
-            'A journey through Bengaluru’s golden snacking era: hand-pressed Benne Murukku, wood-fired Congress Kadlekai, thin-sliced Coconut Oil Banana Chips, crunchy Kodubale, Ribbon Mixture, and melt-in-mouth Kaju Katli.',
+            'A journey through Bengaluru’s golden snacking era: hand-pressed Benne Murukku, wood-fired Congress Kadlekai, thin-sliced Coconut Oil Banana Chips, crunchy Kodubale, Ribbon Mixture, and melt-in-mouth barfi.',
         items: [
             'Benne Butter Murukku (400g)',
             'Classic Banana Chips (400g)',
             'Congress Kadlekai (400g)',
             'Karnataka Kodubale (200g)',
             'Ribbon Mixture (200g)',
-            'Kaju Katli (200g)',
+            'Coconut Barfi (200g)',
         ],
-        price: 699,
-        originalPrice: 820,
+        image: '/hero/chips.webp',
         badge: 'Most Gifted',
-        highlight: 'Save ₹121 (15% off)',
-        productIdForAdd: 'demo-product-classic-banana-chips',
+        productIdForAdd: 'demo-product-spicy-banana-chips',
     },
     {
         id: 'vault-kaapi',
         title: 'Evening Kaapi & Chai Vault',
         tagline: 'The Ultimate 4 PM Tea-Time Arsenal',
         description:
-            'Specifically calibrated to pair with piping hot South Indian filter coffee and spiced ginger chai. Crunchy, fragrant with curry leaves, and 100% cold-pressed.',
+            'Calibrated to pair with piping hot South Indian filter coffee and spiced ginger chai. Crunchy, fragrant with curry leaves, and 100% cold-pressed.',
         items: [
             'Spicy Nendran Chips (400g)',
             'Benne Butter Murukku (400g)',
             'Kerala Spicy Mixture (200g)',
             'Plain Moong Dal (200g)',
         ],
-        price: 499,
-        originalPrice: 565,
+        image: '/hero/murukku.webp',
         badge: 'Connoisseur Pick',
-        highlight: 'Save ₹66 (12% off)',
         productIdForAdd: 'demo-product-benne-murukku',
     },
     {
@@ -61,124 +54,115 @@ const CURATED_BUNDLES: Bundle[] = [
         title: 'Grand Festive Connoisseur Trunk',
         tagline: '8 Handcrafted Sweets & Savouries',
         description:
-            'Our largest artisanal spread. Prepared in brass kadais with pure desi cow ghee and cold-pressed groundnut oil. Shipped in premium reusable rigid gift packaging.',
+            'Our largest artisanal spread. Prepared in brass kadais with pure cow ghee and cold-pressed groundnut oil. Packed in rigid gift boxes.',
         items: [
-            'Pure Ghee Mysore Pak (400g)',
+            'Coconut Barfi (400g)',
             'Special Mixture (400g)',
             'Classic Banana Chips (400g)',
             'Tomato Murukku (200g)',
             'Bakarwadi (200g)',
-            'Dry Fruit Ladoo (200g)',
+            'Till Ke Laddu (200g)',
             'Masala Peanuts (200g)',
             'Butter Rusk (200g)',
         ],
-        price: 999,
-        originalPrice: 1220,
+        image: '/hero/sweets.webp',
         badge: 'Free Express Shipping',
-        highlight: 'Save ₹221 (18% off)',
         productIdForAdd: 'demo-product-bakarwadi',
     },
 ];
 
 export function CuratedVaults() {
-    const { addItem } = useCart();
+    // const { addItem, openCart } = useCart();
+
+    // const handleAddVault = async (productId: string) => {
+    //     await addItem(productId, 1);
+    //     openCart();
+    // };
 
     return (
-        <section className="py-20 lg:py-28 bg-stone-950 text-white reveal" id="tasting-vaults">
+        <section className="py-20 lg:py-28 bg-[#FFFBFA] border-b border-stone-200 reveal" id="tasting-vaults">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Section Header */}
-                <div className="text-center max-w-2xl mx-auto mb-16">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-widest text-amber-300 bg-amber-950/60 border border-amber-500/30 mb-4">
-                        Curated Tasting Vaults
-                    </span>
-                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight text-white">
-                        Multi-Pack Bundles. <br />
-                        <span className="text-amber-400">Zero Compromise.</span>
-                    </h2>
-                    <p className="mt-4 text-stone-400 text-base sm:text-lg leading-relaxed">
-                        Curated selections of our finest wood-fired snacks, packed together for maximum sensory variety and exceptional pantry value.
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                    <div className="max-w-xl">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-600 mb-2 font-body">
+                            Curated Tasting Vaults
+                        </p>
+                        <h2 className="text-3xl sm:text-4xl font-bold font-display tracking-[-0.02em] text-stone-900">
+                            Multi-Pack Bundles. Zero Compromise.
+                        </h2>
+                    </div>
+                    <p className="text-stone-600 text-sm sm:text-base max-w-sm leading-relaxed font-body">
+                        Wood-fired favourites packed together for 4 PM filter coffee rituals, gifting, and pantry restocks.
                     </p>
                 </div>
 
                 {/* Bundle Cards Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
                     {CURATED_BUNDLES.map((bundle) => (
-                        <div
+                        <article
                             key={bundle.id}
-                            className="rounded-3xl border border-stone-800 bg-gradient-to-b from-stone-900 to-stone-950 p-6 sm:p-8 flex flex-col justify-between hover:border-amber-500/40 transition-[border-color,transform] duration-200 shadow-xl"
+                            className="card-hover rounded-3xl border border-stone-200 bg-white overflow-hidden flex flex-col justify-between shadow-xs"
                         >
                             <div>
-                                {/* Top Badges */}
-                                <div className="flex items-center justify-between gap-2 mb-4">
-                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                {/* Visual header */}
+                                <div className="relative h-48 overflow-hidden bg-stone-100 card-media-zoom">
+                                    <img
+                                        src={bundle.image}
+                                        alt={bundle.title}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="w-full h-full object-cover"
+                                    />
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
+                                    />
+                                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] bg-white/95 text-stone-900 shadow-xs font-body">
                                         {bundle.badge}
                                     </span>
-                                    {/* PRICE HIDDEN
-                                    <span className="text-xs font-semibold text-emerald-400">
-                                        {bundle.highlight}
-                                    </span>
-                                    */}
                                 </div>
 
-                                <h3 className="text-xl sm:text-2xl font-bold font-display text-white mb-1">
-                                    {bundle.title}
-                                </h3>
-                                <p className="text-xs font-semibold text-amber-400/90 tracking-wide mb-3">
-                                    {bundle.tagline}
-                                </p>
-                                <p className="text-xs text-stone-400 leading-relaxed mb-6">
-                                    {bundle.description}
-                                </p>
+                                <div className="p-6">
+                                    <h3 className="text-xl font-bold font-display text-stone-900 mb-1">
+                                        {bundle.title}
+                                    </h3>
+                                    <p className="text-xs font-semibold text-red-700 tracking-wide mb-3 font-body">
+                                        {bundle.tagline}
+                                    </p>
+                                    <p className="text-sm text-stone-600 leading-relaxed mb-5 font-body">
+                                        {bundle.description}
+                                    </p>
 
-                                {/* What's Inside list */}
-                                <div className="space-y-2 mb-8 border-t border-stone-800/80 pt-5">
-                                    <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-2">
-                                        What’s in the vault:
-                                    </span>
-                                    {bundle.items.map((item, idx) => (
-                                        <div key={idx} className="flex items-center gap-2 text-xs text-stone-300">
-                                            <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                                            </svg>
-                                            <span>{item}</span>
-                                        </div>
-                                    ))}
+                                    <div className="space-y-2 border-t border-stone-100 pt-4">
+                                        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400 block mb-2 font-body">
+                                            What&rsquo;s inside
+                                        </span>
+                                        {bundle.items.map((item) => (
+                                            <div key={item} className="flex items-center gap-2 text-xs text-stone-700 font-body">
+                                                <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                <span>{item}</span>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
 
-                            {/* Price & CTA */}
-                            <div className="pt-6 border-t border-stone-800">
-                                {/* PRICE HIDDEN
-                                <div className="flex items-baseline justify-between mb-4">
-                                    <div>
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="text-2xl font-extrabold font-display text-white">
-                                                {formatPrice(bundle.price)}
-                                            </span>
-                                            <span className="text-xs text-stone-500 line-through">
-                                                {formatPrice(bundle.originalPrice)}
-                                            </span>
-                                        </div>
-                                        <span className="text-[10px] text-stone-400 block mt-0.5">
-                                            Includes rigid gift packaging
-                                        </span>
-                                    </div>
-                                    <span className="text-[11px] font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                                        Ships Free in BLR
-                                    </span>
-                                </div>
-                                */}
-
+                            {/* Add Vault to Cart — commented out
+                            <div className="px-6 pb-6 pt-2">
                                 <button
                                     type="button"
-                                    onClick={() => addItem(bundle.productIdForAdd, 1)}
-                                    className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase tracking-wider transition-colors duration-150 active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                                    onClick={() => handleAddVault(bundle.productIdForAdd)}
+                                    className="pressable w-full py-3 px-4 rounded-full bg-[#14110F] hover:bg-red-700 text-white font-semibold text-xs uppercase tracking-[0.14em] transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer font-body"
                                 >
-                                    <span>Add Vault to Tasting Cart</span>
-                                    <span>→</span>
+                                    <span>Add Vault to Cart</span>
+                                    <span aria-hidden="true">→</span>
                                 </button>
                             </div>
-                        </div>
+                            */}
+                        </article>
                     ))}
                 </div>
             </div>

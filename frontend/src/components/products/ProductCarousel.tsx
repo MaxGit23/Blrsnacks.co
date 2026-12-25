@@ -69,7 +69,7 @@ export function ProductCarousel({ products, label = 'Related products' }: Produc
                         aria-label={`Next ${label}`}
                         className={`absolute -right-3 lg:-right-5 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white text-stone-700 shadow-lg ring-1 ring-stone-200 transition-[color,box-shadow] duration-200 active:scale-[0.94] ${canNext ? 'hover:text-brand-primary cursor-pointer' : 'opacity-35 cursor-default'}`}
                     >
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2}>
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>
                     </button>

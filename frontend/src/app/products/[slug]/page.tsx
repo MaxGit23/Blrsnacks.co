@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { productsApi, type Product } from '@/lib/api';
@@ -14,18 +14,20 @@ import {
 import { Skeleton } from '@/components/ui';
 import { Container } from '@/components/layout';
 import { ProductCarousel } from '@/components/products/ProductCarousel';
+import { RecentlyViewed, recordRecentlyViewed } from '@/components/products/RecentlyViewed';
 import { EfficacyBadges } from '@/components/products/EfficacyBadges';
 import { SpiceLevelIndicator } from '@/components/products/SpiceLevelIndicator';
 import { CrispnessGuideModal } from '@/components/modals/CrispnessGuideModal';
 import { formatPrice } from '@/lib/format';
 import { getImageUrl } from '@/lib/images';
 import { useCart } from '@/context/cart-context';
+import { trackViewItem } from '@/lib/analytics';
 
 export default function ProductDetailPage() {
     const params = useParams();
     const router = useRouter();
     const slug = params.slug as string;
-    const { addItem } = useCart();
+    // const { addItem } = useCart();
 
     const [product, setProduct] = useState<Product | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -35,6 +37,23 @@ export default function ProductDetailPage() {
     const [quantity, setQuantity] = useState(1);
     const [showIngredients, setShowIngredients] = useState(true);
     const [guideOpen, setGuideOpen] = useState(false);
+    const viewedProductIdRef = useRef<string | null>(null);
+
+    // Fire view_item strictly once per loaded product (above early returns per Rules of Hooks)
+    useEffect(() => {
+        if (!product || viewedProductIdRef.current === product.id) return;
+        viewedProductIdRef.current = product.id;
+        const firstVariant = isDemo ? (product as DemoProduct).variants?.[0] : undefined;
+        trackViewItem({
+            item_id: product.id,
+            item_name: product.name,
+            item_category: product.category?.name,
+            item_variant: firstVariant?.label,
+            price: firstVariant?.price ?? Number(product.price),
+            quantity: 1,
+        });
+        recordRecentlyViewed(product.slug);
+    }, [product, isDemo]);
 
     useEffect(() => {
         const load = async () => {
@@ -102,9 +121,10 @@ export default function ProductDetailPage() {
         : [];
 
     return (
-        <Container className="py-8 animate-fade-in">
+        <>
+        <Container className="py-8 pb-24 lg:pb-8 animate-fade-in">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-sm text-stone-500 mb-8" aria-label="Breadcrumb">
+            <nav className="flex flex-wrap items-center gap-2 text-sm text-stone-500 mb-8" aria-label="Breadcrumb">
                 <Link href="/" className="hover:text-red-700 transition-colors">Home</Link>
                 <span aria-hidden>/</span>
                 <Link href="/products" className="hover:text-red-700 transition-colors">The Collection</Link>
@@ -122,7 +142,7 @@ export default function ProductDetailPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                 {/* ─── Product Imagery ───────────────────────────────────────── */}
-                <div className="sticky top-24">
+                <div className="lg:sticky lg:top-28">
                     <div className="relative aspect-square bg-stone-100 rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs mb-4">
                         {product.images.length > 0 ? (
                             <img
@@ -156,13 +176,15 @@ export default function ProductDetailPage() {
                                     type="button"
                                     onClick={() => setSelectedImage(i)}
                                     id={`product-thumb-${i}`}
-                                    className={`shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all duration-150 active:scale-95 ${
+                                    aria-label={`View image ${i + 1} of ${product.images.length} for ${product.name}`}
+                                    aria-pressed={i === selectedImage}
+                                    className={`shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-[border-color,box-shadow,transform] duration-150 active:scale-95 ${
                                         i === selectedImage
                                             ? 'border-red-600 shadow-sm'
                                             : 'border-stone-200 hover:border-stone-400'
                                     }`}
                                 >
-                                    <img src={getImageUrl(img)} alt="" className="w-full h-full object-cover" />
+                                    <img src={getImageUrl(img)} alt={`${product.name} view ${i + 1}`} className="w-full h-full object-cover" />
                                 </button>
                             ))}
                         </div>
@@ -246,10 +268,10 @@ export default function ProductDetailPage() {
                         <div className="space-y-3 pt-2">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-bold uppercase tracking-wider text-stone-800">
-                                    Select Pack Size
+                                    Available Pack Sizes
                                 </span>
                                 <span className="text-xs text-stone-500">
-                                    Pick larger size for maximum savings
+                                    Call 8892981500 to order
                                 </span>
                             </div>
 
@@ -297,9 +319,8 @@ export default function ProductDetailPage() {
                         </div>
                     )}
 
-                    {/* Quantity & Add to Cart CTA */}
+                    {/* Quantity & Add to Tasting Vault CTA — commented out
                     <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                        {/* Quantity Selector */}
                         <div className="flex items-center justify-between sm:justify-start border border-stone-200 rounded-xl bg-white p-1 shrink-0 h-12 shadow-xs">
                             <button
                                 type="button"
@@ -322,7 +343,6 @@ export default function ProductDetailPage() {
                             </button>
                         </div>
 
-                        {/* Primary CTA */}
                         <button
                             type="button"
                             onClick={() => addItem(product.id, quantity, activeVariant)}
@@ -333,9 +353,9 @@ export default function ProductDetailPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                             </svg>
                             <span>Add to Tasting Vault</span>
-                            {/* PRICE HIDDEN <span className="font-semibold text-white/90">· {formatPrice(activePrice * quantity)}</span> */}
                         </button>
                     </div>
+                    */}
 
                     {/* Efficacy & Clean-Label Badges */}
                     <div className="pt-2">
@@ -349,8 +369,9 @@ export default function ProductDetailPage() {
                     <div className="rounded-xl border border-stone-200 overflow-hidden bg-white">
                         <button
                             type="button"
+                            aria-expanded={showIngredients}
                             onClick={() => setShowIngredients(!showIngredients)}
-                            className="w-full px-4 py-3.5 text-left flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors"
+                            className="w-full px-4 py-3.5 text-left flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors cursor-pointer"
                         >
                             <span className="flex items-center gap-2">
                                 <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -426,7 +447,7 @@ export default function ProductDetailPage() {
                                 ),
                             },
                             {
-                                text: 'Cash on Delivery & Instant UPI options available at checkout',
+                                text: 'Cash on Delivery — inspect your order, then pay when it arrives',
                                 icon: (
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5H21a.75.75 0 00-.75-.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
                                 ),
@@ -465,8 +486,34 @@ export default function ProductDetailPage() {
                     <ProductCarousel products={relatedProducts} label={`More ${product.category.name.toLowerCase()}`} />
                 </section>
             )}
+            {/* Recently Viewed Shelf (client-side, renders only when prior views exist) */}
+            <RecentlyViewed excludeSlug={product.slug} />
             {/* Crispness Care Modal */}
             <CrispnessGuideModal isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
         </Container>
+
+        {/* Thumb-friendly mobile sticky bar (keeps cart/add-to-vault commented out) */}
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFBFA]/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 shadow-[0_-8px_24px_-8px_rgba(28,25,23,0.12)]">
+            <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <div className="text-xs font-bold text-stone-900 truncate font-display">
+                        {product.name}
+                    </div>
+                    <div className="text-[11px] text-stone-500 font-body">
+                        {activeVariant ? `${activeVariant.label} · ` : ''}Cash on Delivery
+                    </div>
+                </div>
+                <a
+                    href="tel:8892981500"
+                    className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition-colors duration-150 font-body"
+                >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                    </svg>
+                    Call to Order
+                </a>
+            </div>
+        </div>
+        </>
     );
 }

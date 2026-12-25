@@ -27,13 +27,6 @@ export async function generateMetadata({
     };
 }
 
-const CATEGORY_ICONS: Record<string, string> = {
-    chips: '🥔',
-    mixtures: '🌶️',
-    murukku: '🌀',
-    sweets: '🍬',
-};
-
 export default async function CategoryPage({
     params,
 }: {
@@ -56,8 +49,8 @@ export default async function CategoryPage({
             </nav>
 
             <PageHeader
-                title={`${CATEGORY_ICONS[slug] ?? '🛒'} ${category.name}`}
-                description={`Handcrafted with authentic South Indian recipes — pick your favourites`}
+                title={category.name}
+                description={`${products.length} handcrafted ${category.name.toLowerCase()} — made fresh with authentic South Indian recipes`}
             />
 
             {products.length === 0 ? (

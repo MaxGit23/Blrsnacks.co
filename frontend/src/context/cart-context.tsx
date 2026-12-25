@@ -14,6 +14,7 @@ import {
 } from 'react';
 import type { Cart, CartItem } from '@/lib/api';
 import { DEMO_PRODUCTS, type ProductVariant } from '@/lib/mock-products';
+import { trackAddToCart, trackRemoveFromCart } from '@/lib/analytics';
 
 interface CartState {
     cart: Cart | null;
@@ -118,29 +119,38 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
             const existing = cart.items.find((i) => i.id === itemId);
 
+            const demo = DEMO_PRODUCTS.find((p) => p.id === productId);
+            const trackedPrice = variant ? variant.price : (demo?.price ?? 0);
+
             if (existing) {
                 existing.quantity += quantity;
             } else {
-                const demo = DEMO_PRODUCTS.find((p) => p.id === productId);
-                const price = variant ? variant.price : (demo?.price ?? 0);
                 cart.items.push({
                     id: itemId,
                     productId,
                     variantId: variant?.id,
                     variantLabel: variant?.label,
                     quantity,
-                    priceAtAdd: price,
+                    priceAtAdd: trackedPrice,
                     product: {
                         id: productId,
                         name: demo?.name ?? 'Product',
                         slug: demo?.slug ?? '',
-                        price,
+                        price: trackedPrice,
                         images: demo?.images ?? [],
                     },
                 });
             }
 
             saveLocalCart(cart);
+            trackAddToCart({
+                item_id: productId,
+                item_name: demo?.name ?? existing?.product.name ?? 'Product',
+                item_category: demo?.category.name,
+                item_variant: variant?.label ?? existing?.variantLabel,
+                price: existing?.priceAtAdd ?? trackedPrice,
+                quantity,
+            });
             await refreshCart();
             openCart();
         },
@@ -150,11 +160,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const updateItemQty = useCallback(
         async (itemId: string, quantity: number) => {
             const cart = loadLocalCart();
+            const existing = cart.items.find((i) => i.id === itemId);
             if (quantity <= 0) {
+                if (existing) {
+                    trackRemoveFromCart({
+                        item_id: existing.productId,
+                        item_name: existing.product.name,
+                        item_variant: existing.variantLabel,
+                        price: existing.priceAtAdd || existing.product.price,
+                        quantity: existing.quantity,
+                    });
+                }
                 cart.items = cart.items.filter((i) => i.id !== itemId);
-            } else {
-                const item = cart.items.find((i) => i.id === itemId);
-                if (item) item.quantity = quantity;
+            } else if (existing) {
+                existing.quantity = quantity;
             }
             saveLocalCart(cart);
             await refreshCart();
@@ -165,6 +184,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const removeItem = useCallback(
         async (itemId: string) => {
             const cart = loadLocalCart();
+            const existing = cart.items.find((i) => i.id === itemId);
+            if (existing) {
+                trackRemoveFromCart({
+                    item_id: existing.productId,
+                    item_name: existing.product.name,
+                    item_variant: existing.variantLabel,
+                    price: existing.priceAtAdd || existing.product.price,
+                    quantity: existing.quantity,
+                });
+            }
             cart.items = cart.items.filter((i) => i.id !== itemId);
             saveLocalCart(cart);
             await refreshCart();

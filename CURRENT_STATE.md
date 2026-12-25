@@ -16,6 +16,59 @@
 *   Need to ensure Inventory reservation logic correctly ties in with the Order lifecycle.
 
 ## Recent Changes
+*   **CUSTOMER-FACING EXPERIENCE ENHANCEMENTS (frontend-only, zero backend changes)**:
+    *   Added **`Signature Classics`** real-product carousel on the homepage (`page.tsx`), reusing `<ProductCarousel />` across 6 verified snacks (`spicy-nendran-chips`, `benne-butter-murukku`, `kerala-spicy-mixture`, `kodubale`, `coconut-barfi`, `till-ke-laddu`) so visitors discover real snacks immediately without leaving `/`.
+    *   Added heritage **`/about` page** (`frontend/src/app/about/page.tsx`) grounded strictly in verified facts (`ESTD 1999`, Kammanahalli/Bangalore, cold-pressed oils, small morning batches, COD inspection, 30-day crispness guarantee, real phone/email) and linked in `Footer.tsx` (`Our Story (ESTD 1999)`).
+    *   Added client-side **`RecentlyViewed`** shelf (`frontend/src/components/products/RecentlyViewed.tsx`, `localStorage`, zero PII, renders nothing when empty) wired on `/products/[slug]`.
+    *   Added thumb-friendly mobile sticky Call-to-Order bar (`lg:hidden`) on `/products/[slug]` (keeps cart/add-to-vault buttons commented out per user instruction).
+    *   Compressed remaining heavy catalog photos: `kodubale.jpeg` (`768K → 143K`), `moong-dal.jpg` (`616K → 144K`), `ribbion-mixture.jpeg` (`472K → 196K`).
+    *   Verified: `npx tsc --noEmit` clean and `next build --webpack` compiled cleanly.
+*   **GA4 ECOMMERCE ANALYTICS & SEARCH CONSOLE FOUNDATION (env-gated, zero new packages)**:
+    *   Added `frontend/src/lib/analytics.ts` (typed GA4 helpers: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `generate_lead` phone intent, and strictly deduplicated `purchase` guarded by memory `Set` + `localStorage` keyed on `transaction_id`; zero PII; numeric INR values; disabled by default unless `NEXT_PUBLIC_GA_MEASUREMENT_ID` matches `/^G-[A-Z0-9]+$/`).
+    *   Added `frontend/src/components/analytics/GoogleAnalytics.tsx` (loads `gtag.js` via `afterInteractive`, `send_page_view: false`, manual App Router `RouteTracker`, disables Google Signals & ad personalization).
+    *   Mounted `<GoogleAnalytics />` and env-gated `verification.google` (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`) in `layout.tsx`.
+    *   Wired `view_item` (once per loaded product via ref, Rules-of-Hooks safe) in `products/[slug]/page.tsx`, `add_to_cart`/`remove_from_cart` in `cart-context.tsx`, and `generate_lead` (`phone_order_intent`, never `purchase`) on `/cart` Call-to-Order button.
+    *   Documented env vars in `frontend/.env.example`. Flagged `privacy/page.tsx` wording conflict as a pre-enable blocker before turning on `NEXT_PUBLIC_GA_MEASUREMENT_ID`.
+    *   Verified: Automated Node test suite (`ALL_ANALYTICS_TESTS_PASSED: 8 events verified`), `npx tsc --noEmit` clean, `next build --webpack` compiled 22/22 routes in `2.4s`.
+*   **UX, UI & CONSUMER PSYCHOLOGY AUDIT (surgical fixes only)**:
+    *   Fixed invisible Next arrow icon in `ProductCarousel.tsx` (missing `stroke="currentColor"`).
+    *   Fixed `/products` URL category sync (`selectedCategory`), added mobile horizontal category pill strip, clear-search button, result count, `aria-pressed`, and `lg:sticky lg:top-28` header clearance.
+    *   Fixed `/cart`: replaced dead `/checkout` 404 link with `tel:8892981500` Call-to-Order CTA, aligned free delivery threshold to `₹750` (matching header/PDP), fixed blank summary/promo copy, replaced raw emojis (`🎁`, `🍌`).
+    *   Fixed PDP (`/products/[slug]`): `lg:sticky lg:top-28` (stops mobile overlap), `flex-wrap` breadcrumb, thumbnail `aria-label` + alt text + explicit transition props, accordion `aria-expanded`, aligned payment copy to COD-only rule, softened pack-size subtitle while prices are hidden.
+    *   Fixed `ProductCard.tsx`: replaced empty gray footer strip with pack weights + `View →` affordance (kept `PRICE HIDDEN`).
+    *   Removed raw emojis from `categories/[slug]/page.tsx` `<h1>` and replaced `transition-all` in `categories/page.tsx`.
+    *   Surfaced confirmed **`ESTD 1999` (25+ years heritage)** in `CraftShowcaseHero.tsx`, `ScrollManifesto.tsx`, and `Footer.tsx`; scaled up transparent crest logo (`blr-snacks-logo.webp`) and kept cart/add-to-vault buttons commented out per user instructions.
+    *   Verified: `npx tsc --noEmit` clean and `next build --webpack` compiled 22/22 routes in `2.4s`.
+*   **TACTILE MOTION & FILM-GRAIN UPGRADE PASS (0 new packages)**:
+    *   Added `ScrollProgressRail.tsx` mounted under `Header`: razor-thin `2px` GPU `scaleX` reading progress rail driven by direct `ref` updates in a passive `rAF` scroll listener (zero React re-renders).
+    *   Added `CraftMarquee.tsx` below the hero: seamless CSS GPU `translate3d` craft-standards ticker that pauses on fine-pointer hover and freezes cleanly under `prefers-reduced-motion`.
+    *   Upgraded `CraftShowcaseHero.tsx`: damped 3D pointer tilt (`perspective(1100px) rotateX/Y`, mouse-only) + radial specular light sheen on the framed snack card, scroll-linked `0.2×` parallax on the giant background display word, hover-pausable autoplay progress fill pill (`scaleX`, `4500ms linear`), and subtle SVG film grain overlay.
+    *   Added `.grain-overlay` to `ScrollManifesto.tsx` so solid dark surfaces feel tactile like warm studio print.
+    *   Fixed ungated `group-hover:scale-105` in `ProductCard.tsx` (now uses `.card-media-zoom` pointer-gated hover zoom) and added `prefers-reduced-motion` instant final-value handling in `useCountUp.ts`.
+    *   Commented out Partner Tasting Points block in `PhysicalPresenceWidget.tsx` per user request.
+    *   Verified: `npx tsc --noEmit` clean and `next build --webpack` compiled 22/22 routes in `2.5s`.
+*   **HERO SPEED OPTIMIZATION & BROKEN BANANA ASSET FIX**:
+    *   **Root cause for broken banana image**: No `banana.png` exists or is referenced anywhere in the repo, and `frontend/public/banana-chips.jpg` was actually a corrupted iPhone screenshot of an S3 `AccessDenied` error page (`1170×2532`). Replaced `banana-chips.jpg` with a clean resized JPEG from `banana-chips-extra.jpg` (`82 KB`), and compressed `banana-chips-extra.jpg` from `1.3 MB` (`4928×3264`) down to `132 KB` (`1200px`).
+    *   **Optimized hero & homepage WebPs** (`frontend/public/hero/`): generated crisp resized WebP files — `chips.webp` (`24 KB`), `mixtures.webp` (`80 KB`), `murukku.webp` (`43 KB`), `sweets.webp` (`46 KB`), `special-mixture.webp` (`90 KB`), `till-ke-laddu.webp` (`43 KB`). Total hero slider payload dropped from ~`1.8 MB` to `193 KB`.
+    *   **Eliminated render-blocking duplicate fonts**: moved `Playfair_Display_SC` to `next/font/google` in `layout.tsx` alongside `Karla` (`--font-playfair`, `--font-karla`); removed duplicate external `<link>` in `layout.tsx` and `@import url(...)` in `globals.css`.
+    *   **Instant slider rendering & switching**: kept all 4 hero `<img>` layers persistently mounted & decoded in `CraftShowcaseHero.tsx` (`fetchPriority="high"` + `decoding="sync"` on slide 0, `loading="eager"` + `decoding="async"` on slides 1–3) with GPU `opacity`/`transform` transitions instead of remounting via `key`. Removed initial `animate-fade-in` wrapper from `page.tsx`; added `loading="lazy"` + `decoding="async"` to below-the-fold cards.
+    *   **Fixed broken bundle ID**: `CuratedVaults.tsx` referenced non-existent `demo-product-classic-banana-chips` → fixed to `demo-product-spicy-banana-chips`.
+    *   Verified: `npx tsc --noEmit` clean and `next build --webpack` compiled 22/22 routes in `3.0s`.
+*   **FULL-SITE BUG FIX & REDESIGN POLISH PASS**:
+    *   `CraftShowcaseHero.tsx`: Fixed slider visibility below the fold on laptop screens by sizing hero to `lg:h-[calc(100svh-96px)] lg:min-h-[540px] lg:max-h-[760px]`; added flanking clickable **prev/next peeking slide cards**, pill **category tabs**, bottom **Prev/Next + dot progress bar** always pinned above the fold, and global `ArrowLeft`/`ArrowRight` keyboard support.
+    *   `Header.tsx`: Replaced globe icon with clean geometric BLR mark; sleek obsidian single-line announcement bar; restored **Cart trigger button** wired to `openCart()` with live badge (fixes dead `addItem()` flow); fixed `transition-all` → explicit properties.
+    *   `Footer.tsx`: Fixed desktop grid wrapping bug (`lg:grid-cols-4` with 5 units → `lg:grid-cols-5`); replaced globe icon; fixed `transition-all`; unified obsidian `#14110F` styling.
+    *   `CartDrawer.tsx`: Fixed broken shipping copy (`Add  more for Free Express Shipping`), removed raw emojis in favor of inline SVGs, switched progress bar from layout-animating `width` to GPU-only `transform: scaleX(...)`.
+    *   `CuratedVaults.tsx`: Switched from `bg-stone-950` (colliding under `ScrollManifesto`'s dark band) to warm light `#FFFBFA` cards with real local snack photos; wired `openCart()` on vault add.
+    *   `PhysicalPresenceWidget.tsx`: Removed raw emojis (`📍`, `🕒`), replaced with inline SVGs and tightened typography/spacing.
+    *   `useScrollReveal.ts`: Fixed invisible `.reveal` edge cases on tall viewports/fast scroll with initial viewport check, lower threshold (`0.04`), and `prefers-reduced-motion` instant reveal.
+    *   Verified: `npx tsc --noEmit` clean and `next build --webpack` compiled 22/22 routes in `2.4s`.
+*   **HOMEPAGE REDESIGN (MotionSites Track A — lean, zero new packages/skills installed)**:
+    *   Added `frontend/src/components/home/CraftShowcaseHero.tsx`: full-bleed spice-toned category slider inspired by MotionSites' *Smoothie Slider* (`Chips`, `Mixtures`, `Murukku`, `Sweets`) with giant display word layered behind real local snack photography, GPU-only `clip-path` panel wipe + parallax, sliding tab underline, touch swipe, keyboard `ArrowLeft`/`ArrowRight`, gentle visibility-aware autoplay, and `prefers-reduced-motion` support.
+    *   Added `frontend/src/components/home/ScrollManifesto.tsx`: dark obsidian manifesto band (`#14110F`) inspired by MotionSites' *Orvante Agency* with scroll-linked word-by-word opacity fill and clean hairline **What We Reject vs. The BLR Standard** contrast columns.
+    *   Updated `frontend/src/app/page.tsx`: replaced generic split hero & floating decorative loops; fixed missing category image paths (`/mixtures.jpg`, `/murukku.jpg`, `/sweets.jpg` → real local assets `/special-mixture.webp`, `/yellow-masala-murukku.jpg`, `/till-ke-laddu.jpg`) inside photo-led **Shop by Craft** cards; shifted **Why Bangalore Trusts BLR Snacks** to a warm cream contrast band (`bg-stone-50`) to eliminate back-to-back dark sections.
+    *   Updated `frontend/src/app/globals.css`: added `html, body` background rule to prevent white flash and GPU-only hero wipe/parallax keyframes built on existing `--ease-out` / `--ease-in-out` tokens.
+    *   Verified: `npx tsc --noEmit` clean and `next build --webpack` compiled 22/22 static routes.
 *   **MOTION AI KIT INSTALLED**: Configured Motion AI Kit (`motion` animation skill & hosted MCP servers `motion` and `motion-plus`) for project agents (.agents, .gemini, .claude, .codex).
 *   **PREMIUM BRAND REFACTOR — COMPLETE (All 4 CRO Pillars & Phases 1-6)**:
     *   **Pillar 1: Brand Messaging & Anti-Positioning (Phase 1)**:
