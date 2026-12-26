@@ -3,7 +3,6 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
 import { Header, Footer } from '@/components/layout';
-import { CartDrawer } from '@/components/layout/CartDrawer';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 
 const karla = localFont({
@@ -77,7 +76,6 @@ export default function RootLayout({
           <Header />
           <main id="main-content" className="flex-1">{children}</main>
           <Footer />
-          <CartDrawer />
         </Providers>
         <GoogleAnalytics />
       </body>

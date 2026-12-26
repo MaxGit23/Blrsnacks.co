@@ -1,6 +1,10 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  /* ─── Trace only frontend/ (silences multi-lockfile warning) ─────────────── */
+  outputFileTracingRoot: path.join(__dirname),
+
   /* ─── Image Optimization ─────────────────────────────────────────────────── */
   images: {
     remotePatterns: [
@@ -25,9 +29,21 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
   },
 
-  /* ─── Security Headers ───────────────────────────────────────────────────── */
+  /* ─── Security & Immutable Asset Cache Headers ──────────────────────────── */
   async headers() {
     return [
+      {
+        source: '/(fonts|hero)/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/blr-snacks-logo.webp',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [
@@ -55,6 +71,7 @@ const nextConfig: NextConfig = {
   /* ─── Compiler optimizations ─────────────────────────────────────────────── */
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: true,
 };
 
 export default nextConfig;

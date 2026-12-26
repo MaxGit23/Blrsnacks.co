@@ -12,6 +12,6 @@ export function getImageUrl(path: string | undefined | null): string {
         const origin = API_BASE.replace(/\/api\/v[0-9]+$/, '');
         return `${origin}${path}`;
     }
-    // Anything else is a static asset bundled in /public (e.g. /banana-chips.jpg)
+    // Anything else is a static asset bundled in /public (e.g. /hero/chips.webp)
     return path;
 }

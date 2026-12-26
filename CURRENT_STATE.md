@@ -16,6 +16,13 @@
 *   Need to ensure Inventory reservation logic correctly ties in with the Order lifecycle.
 
 ## Recent Changes
+*   **COMPREHENSIVE CODEBASE, ASSET & PERFORMANCE OPTIMIZATION**:
+    *   **Deleted dead assets (`~498 KB`)**: removed unreferenced `public/hero-product.jpg` (`257 KB`), `public/banana-chips.jpg` (`82 KB`), unused `MabryPro-Regular.{woff,woff2}` (`159 KB`), and `src/.DS_Store`.
+    *   **Compressed oversized images (`~994 KB` saved)**: resized 9 heavy catalog JPEGs (`crushed-peanut-chikki`, `omapodi-mixture`, `tomato-murukku`, `wheel-chips-spicy`, `tapioca-chips-scaled-salted`, `wheel-chips-salted`, `peanut-chikki`, `ribbion-mixture`, `salted-potato-chips`) to `900px` q=78; restored `avalakki.jpg` (`245 KB`, original was smaller); quantized `icon-512.png` (`274 KB → 50 KB`). Total `frontend/public` is now `5.6 MB` for all 44 products + hero + fonts + favicons.
+    *   **Pruned `globals.css`**: removed **269 lines** (`713 → 444`, **-38%**) of dead rules/keyframes (`Mabry Pro`, `fadeInDown`, `float`, `float-delayed`, `glow-pulse`, `marquee`, `card-premium`, `text-gradient*`, `section-divider`, `surface-popover`, `search-panel`, `hero-stagger`, `heroWipe*/heroWord*/heroMedia*`, `reveal-delay-5/6`).
+    *   **Bundle & config optimizations**: lazy-loaded `CartDrawer` off the initial bundle via `next/dynamic` (`ssr: false`) inside `providers.tsx`; added `outputFileTracingRoot` (silences multi-lockfile warning), `compress: true`, and 1-year `immutable` `Cache-Control` headers for `/fonts/*`, `/hero/*`, and `/blr-snacks-logo.webp` in `next.config.ts`.
+    *   **Final `transition-all` cleanup**: replaced the last 3 instances in `login/page.tsx`, `register/page.tsx`, and `account/page.tsx`.
+    *   Verified: `ZERO_TRANSITION_ALL`, `npx tsc --noEmit` clean, `next build --webpack` passing (24/24 routes).
 *   **BRAND FAVICON & MOBILE SHORTCUT ICONS**:
     *   Replaced default Next.js `frontend/src/app/favicon.ico` with a multi-size ICO (`16×16`, `32×32`, `48×48`, 32bpp RGBA) generated from the high-res BLR Snacks crest logo.
     *   Generated transparent tab/bookmark PNGs (`favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`) and warm-cream (`#FFFBFA`) backed mobile shortcut icons (`apple-touch-icon.png` 180×180, `icon-192.png`, `icon-512.png`) in `frontend/public/`.

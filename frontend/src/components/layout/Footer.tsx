@@ -129,7 +129,7 @@ export default function Footer() {
                 <div className="border-t border-white/10 mt-12 pt-6">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <p className="text-xs text-stone-500 font-body">
-                            © {new Date().getFullYear()} BLR Snacks. All rights reserved.
+                            © 2027 BLR Snacks. All rights reserved.
                         </p>
                         <Link href="/privacy" className="text-xs text-stone-500 hover:text-white transition-colors duration-150 cursor-pointer font-body">
                             Privacy Policy

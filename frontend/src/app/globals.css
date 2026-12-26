@@ -1,27 +1,6 @@
 @import "tailwindcss";
 
-/* ─── Mabry Pro Font (fallback) ─────────────────────────────────────────────── */
-
-@font-face {
-  font-family: 'Mabry Pro';
-  src: url('/fonts/MabryPro-Regular.woff2') format('woff2'),
-    url('/fonts/MabryPro-Regular.woff') format('woff');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Mabry Pro';
-  /* Replace with MabryPro-Bold.woff2 when available */
-  src: url('/fonts/MabryPro-Regular.woff2') format('woff2'),
-    url('/fonts/MabryPro-Regular.woff') format('woff');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ─── BLR Snacks Design System (UI/UX Pro Max Enhanced) ─────────────────────── */
+/* ─── BLR Snacks Design System ──────────────────────────────────────────────── */
 
 :root {
   /* Brand — Appetizing Red + Warm Gold palette */
@@ -161,10 +140,6 @@ h6 {
   font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
 }
 
-.font-mabry {
-  font-family: 'Mabry Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
-
 /* ─── Glass Morphism ────────────────────────────────────────────────────────── */
 
 .glass {
@@ -236,17 +211,6 @@ h6 {
   }
 }
 
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes slideInRight {
   from {
     opacity: 0;
@@ -288,55 +252,12 @@ h6 {
   }
 }
 
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  33% {
-    transform: translateY(-8px) rotate(1deg);
-  }
-  66% {
-    transform: translateY(-4px) rotate(-1deg);
-  }
-}
-
-@keyframes float-delayed {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-12px) rotate(2deg);
-  }
-}
-@keyframes glow-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 20px rgba(220, 38, 38, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(220, 38, 38, 0.25);
-  }
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
 .animate-fade-in {
   animation: fadeIn 0.25s var(--ease-out);
 }
 
 .animate-fade-in-up {
   animation: fadeInUp 0.3s var(--ease-out);
-}
-
-.animate-fade-in-down {
-  animation: fadeInDown 0.2s var(--ease-out);
 }
 
 .animate-slide-in-right {
@@ -355,22 +276,6 @@ h6 {
 
 .animate-pulse {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-float-delayed {
-  animation: float-delayed 5s ease-in-out infinite;
-}
-
-.animate-glow {
-  animation: glow-pulse 3s ease-in-out infinite;
-}
-
-.animate-marquee {
-  animation: marquee 30s linear infinite;
 }
 
 /* ─── Scroll Reveal (marketing surfaces only) ──────────────────────────────── */
@@ -393,8 +298,6 @@ h6 {
 .reveal-delay-2 { transition-delay: 80ms; }
 .reveal-delay-3 { transition-delay: 120ms; }
 .reveal-delay-4 { transition-delay: 160ms; }
-.reveal-delay-5 { transition-delay: 200ms; }
-.reveal-delay-6 { transition-delay: 240ms; }
 
 /* ─── Cards & Press Feedback ───────────────────────────────────────────────── */
 
@@ -410,20 +313,8 @@ button:active:not(:disabled),
   transform: scale(0.97);
 }
 
-.card-premium {
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform var(--transition-base),
-    box-shadow var(--transition-base),
-    border-color var(--transition-base);
-}
-
 /* Gated hover lift + media zoom — touch devices fire false hovers on tap */
 @media (hover: hover) and (pointer: fine) {
-  .card-premium:hover,
   .card-hover:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-card-hover);
@@ -437,36 +328,6 @@ button:active:not(:disabled),
   .card-hover:hover .card-media-zoom img {
     transform: scale(1.05);
   }
-}
-
-/* ─── Gradient Text ────────────────────────────────────────────────────────── */
-
-.text-gradient {
-  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.text-gradient-warm {
-  background: linear-gradient(135deg, #DC2626 0%, #F87171 50%, #CA8A04 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ─── Section Divider ──────────────────────────────────────────────────────── */
-
-.section-divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--border-light) 20%,
-    var(--brand-warm) 50%,
-    var(--border-light) 80%,
-    transparent
-  );
 }
 
 /* ─── Interactive Cursor ───────────────────────────────────────────────────── */
@@ -507,136 +368,6 @@ a, button, [role="button"], input[type="submit"], .cursor-pointer {
   transition:
     opacity 0.2s var(--ease-out),
     transform 0.2s var(--ease-out);
-}
-
-/* ─── Popover Material (translucent layer, hierarchy via weight) ───────────── */
-
-.surface-popover {
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow:
-    0 24px 48px -12px rgba(28, 25, 23, 0.18),
-    0 4px 12px -2px rgba(28, 25, 23, 0.08);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .surface-popover {
-    background: #ffffff;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--border-default);
-  }
-}
-
-@media (prefers-contrast: more) {
-  .surface-popover {
-    background: #ffffff;
-    border-color: var(--border-dark);
-  }
-}
-
-/* Header search — anchored to its trigger, enters/exits along one path */
-.search-panel {
-  transform-origin: top right;
-  visibility: hidden;
-  opacity: 0;
-  transform: scale(0.96) translateY(-4px);
-  transition:
-    opacity 0.2s var(--ease-out),
-    transform 0.2s var(--ease-out),
-    visibility 0s linear 0.2s;
-}
-
-.search-panel[data-open='true'] {
-  visibility: visible;
-  opacity: 1;
-  transform: scale(1) translateY(0);
-  transition:
-    opacity 0.2s var(--ease-out),
-    transform 0.2s var(--ease-out);
-}
-
-/* Hero entrance stagger — marketing surface only */
-.hero-stagger > * {
-  opacity: 0;
-  animation: fadeInUp 0.3s var(--ease-out) forwards;
-}
-
-.hero-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.hero-stagger > *:nth-child(2) { animation-delay: 40ms; }
-.hero-stagger > *:nth-child(3) { animation-delay: 80ms; }
-.hero-stagger > *:nth-child(4) { animation-delay: 120ms; }
-.hero-stagger > *:nth-child(5) { animation-delay: 160ms; }
-.hero-stagger > *:nth-child(6) { animation-delay: 200ms; }
-
-/* ─── Craft Showcase Hero (panel wipe + parallax, GPU-only) ───────────────── */
-
-@keyframes heroWipeOutLeft {
-  from {
-    clip-path: inset(0 0 0 0);
-    transform: translateX(0);
-  }
-  to {
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-8%);
-  }
-}
-
-@keyframes heroWipeOutRight {
-  from {
-    clip-path: inset(0 0 0 0);
-    transform: translateX(0);
-  }
-  to {
-    clip-path: inset(0 0 0 100%);
-    transform: translateX(8%);
-  }
-}
-
-@keyframes heroWordInRight {
-  from {
-    opacity: 0;
-    transform: translateX(12%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes heroWordInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-12%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes heroMediaInRight {
-  from {
-    opacity: 0.2;
-    transform: translateX(10%) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
-@keyframes heroMediaInLeft {
-  from {
-    opacity: 0.2;
-    transform: translateX(-10%) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
 }
 
 /* ─── Tactile Film Grain & Motion Utilities (marketing surfaces) ───────────── */

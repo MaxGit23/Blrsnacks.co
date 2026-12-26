@@ -129,7 +129,7 @@ export default function AccountPage() {
                                 key={link.href}
                                 href={link.href}
                                 id={`quick-${link.href.replace('/', '')}`}
-                                className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border border-border-light hover:border-brand-primary/30 hover:bg-brand-primary-light/50 transition-all group"
+                                className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border border-border-light hover:border-brand-primary/30 hover:bg-brand-primary-light/50 transition-[background-color,border-color] duration-150 group"
                             >
                                 <span className="text-2xl group-hover:scale-110 transition-transform">{link.icon}</span>
                                 <div>
