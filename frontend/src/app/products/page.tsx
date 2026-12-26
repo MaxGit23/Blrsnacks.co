@@ -95,7 +95,7 @@ function ProductsContent() {
             <div className="flex flex-col lg:flex-row gap-8">
                 {/* ─── Sidebar Filters ────────────────────────────────────────────── */}
                 <aside className="lg:w-64 shrink-0">
-                    <div className="lg:sticky lg:top-28 space-y-5">
+                    <div className="lg:sticky lg:top-36 space-y-5">
                         {/* Search */}
                         <div className="relative">
                             <input

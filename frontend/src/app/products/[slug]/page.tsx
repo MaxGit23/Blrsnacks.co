@@ -142,7 +142,7 @@ export default function ProductDetailPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                 {/* ─── Product Imagery ───────────────────────────────────────── */}
-                <div className="lg:sticky lg:top-28">
+                <div className="lg:sticky lg:top-36">
                     <div className="relative aspect-square bg-stone-100 rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs mb-4">
                         {product.images.length > 0 ? (
                             <img

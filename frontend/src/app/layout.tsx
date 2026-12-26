@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
@@ -22,6 +22,10 @@ const playfairDisplaySC = localFont({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#7F1D1D',
+};
+
 export const metadata: Metadata = {
   title: {
     default: 'BLR Snacks — Small-Batch South Indian Craft Snacks',
@@ -30,6 +34,16 @@ export const metadata: Metadata = {
   description:
     'Cold-pressed, wood-fired, hand-shaped. Artisanal South Indian snacks crafted fresh daily in Bangalore. Zero preservatives, zero compromise.',
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://blrsnacks.co'),
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+    ],
+    shortcut: [{ url: '/favicon.ico', type: 'image/x-icon' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     siteName: 'BLR Snacks',
     locale: 'en_IN',
@@ -52,7 +66,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${karla.variable} ${playfairDisplaySC.variable}`}>
-      <body className="antialiased flex flex-col min-h-screen">
+      <body suppressHydrationWarning className="antialiased flex flex-col min-h-screen">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-primary focus:text-white focus:rounded-md"

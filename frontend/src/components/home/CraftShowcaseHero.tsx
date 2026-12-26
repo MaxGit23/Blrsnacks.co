@@ -252,7 +252,7 @@ export function CraftShowcaseHero() {
       onPointerUp={handlePointerUp}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full overflow-hidden select-none flex flex-col justify-between lg:h-[calc(100svh-104px)] lg:min-h-[540px] lg:max-h-[760px]"
+      className="relative w-full overflow-hidden select-none flex flex-col justify-between lg:h-[calc(100svh-138px)] lg:min-h-[540px] lg:max-h-[760px]"
       style={{
         backgroundColor: active.bg,
         transition: 'background-color 500ms var(--ease-out)',

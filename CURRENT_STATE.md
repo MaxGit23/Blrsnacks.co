@@ -16,6 +16,10 @@
 *   Need to ensure Inventory reservation logic correctly ties in with the Order lifecycle.
 
 ## Recent Changes
+*   **BRAND FAVICON & MOBILE SHORTCUT ICONS**:
+    *   Replaced default Next.js `frontend/src/app/favicon.ico` with a multi-size ICO (`16×16`, `32×32`, `48×48`, 32bpp RGBA) generated from the high-res BLR Snacks crest logo.
+    *   Generated transparent tab/bookmark PNGs (`favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`) and warm-cream (`#FFFBFA`) backed mobile shortcut icons (`apple-touch-icon.png` 180×180, `icon-192.png`, `icon-512.png`) in `frontend/public/`.
+    *   Added `frontend/src/app/manifest.ts` (`/manifest.webmanifest`, `theme_color: #7F1D1D`, `background_color: #FFFBFA`, `any` + `maskable` icons) and wired explicit `icons` + `viewport.themeColor` in `frontend/src/app/layout.tsx`.
 *   **CUSTOMER-FACING EXPERIENCE ENHANCEMENTS (frontend-only, zero backend changes)**:
     *   Added **`Signature Classics`** real-product carousel on the homepage (`page.tsx`), reusing `<ProductCarousel />` across 6 verified snacks (`spicy-nendran-chips`, `benne-butter-murukku`, `kerala-spicy-mixture`, `kodubale`, `coconut-barfi`, `till-ke-laddu`) so visitors discover real snacks immediately without leaving `/`.
     *   Added heritage **`/about` page** (`frontend/src/app/about/page.tsx`) grounded strictly in verified facts (`ESTD 1999`, Kammanahalli/Bangalore, cold-pressed oils, small morning batches, COD inspection, 30-day crispness guarantee, real phone/email) and linked in `Footer.tsx` (`Our Story (ESTD 1999)`).

@@ -20,11 +20,11 @@ function BrandMark() {
         <img
             src="/blr-snacks-logo.webp"
             alt="BLR Snacks crest logo"
-            width={56}
-            height={56}
+            width={80}
+            height={80}
             loading="eager"
             decoding="sync"
-            className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
+            className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0"
         />
     );
 }
@@ -44,7 +44,7 @@ export default function Header() {
     return (
         <div className="sticky top-0 z-50 flex flex-col w-full">
             {/* Sleek single-line announcement bar */}
-            <div className="w-full bg-[#14110F] text-stone-200 text-[11px] sm:text-xs font-medium tracking-[0.04em] py-1.5 px-4 text-center border-b border-white/10">
+            <div className="w-full bg-[#14110F] text-stone-100 text-sm sm:text-[15px] font-medium tracking-[0.03em] py-2.5 px-4 text-center border-b border-white/10">
                 Fresh Morning Batches · Same-Day BLR Delivery · Call{' '}
                 <a href="tel:8892981500" className="text-amber-300 hover:text-amber-200 transition-colors duration-150 font-semibold">
                     8892981500
@@ -58,22 +58,22 @@ export default function Header() {
                         : 'bg-[#FFFBFA] border-b border-stone-200/80'
                 }`}
             >
-                <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+                <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-4">
                     {/* Logo */}
-                    <Link href="/" className="flex items-center gap-2.5 group shrink-0 cursor-pointer">
+                    <Link href="/" className="flex items-center gap-3 group shrink-0 cursor-pointer">
                         <BrandMark />
-                        <span className="text-lg sm:text-xl font-bold text-stone-900 font-display tracking-wide">
+                        <span className="text-2xl sm:text-[26px] font-bold text-stone-900 font-display tracking-wide whitespace-nowrap">
                             BLR Snacks
                         </span>
                     </Link>
 
                     {/* Desktop Nav */}
-                    <div className="hidden lg:flex flex-1 items-center justify-center gap-1">
+                    <div className="hidden lg:flex flex-1 items-center justify-center gap-1.5">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                className="px-3.5 py-2 text-[13px] font-semibold tracking-[0.01em] text-stone-600 hover:text-stone-950 hover:bg-stone-100 rounded-full transition-colors duration-150 cursor-pointer font-body"
+                                className="px-4 py-2.5 text-lg font-semibold tracking-[0.01em] text-stone-700 hover:text-stone-950 hover:bg-stone-100 rounded-full transition-colors duration-150 cursor-pointer font-body whitespace-nowrap"
                             >
                                 {link.label}
                             </Link>
@@ -138,7 +138,7 @@ export default function Header() {
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                className="flex items-center px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100 hover:text-stone-950 rounded-lg transition-colors duration-150 cursor-pointer font-body"
+                                className="flex items-center px-4 py-3 text-lg font-semibold text-stone-700 hover:bg-stone-100 hover:text-stone-950 rounded-lg transition-colors duration-150 cursor-pointer font-body"
                                 onClick={() => setMobileOpen(false)}
                             >
                                 {link.label}

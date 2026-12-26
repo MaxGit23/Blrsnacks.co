@@ -178,7 +178,7 @@ export default function CartPage() {
 
                     {/* Order Summary */}
                     <div className="lg:col-span-1">
-                        <Card className="sticky top-28" padding="lg">
+                        <Card className="sticky top-36" padding="lg">
                             <h3 className="text-lg font-bold text-stone-900 mb-6 font-display">Order Summary</h3>
                             <div className="space-y-4">
                                 <div className="flex justify-between text-stone-600 text-sm">
