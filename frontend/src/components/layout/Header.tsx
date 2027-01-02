@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/auth-context';
-// import { useCart } from '@/context/cart-context';
+import { useCart } from '@/context/cart-context';
 import { ScrollProgressRail } from './ScrollProgressRail';
 
 const navLinks = [
@@ -31,7 +31,7 @@ function BrandMark() {
 
 export default function Header() {
     const { user, isAuthenticated } = useAuth();
-    // const { openCart, itemCount } = useCart();
+    const { openCart, itemCount } = useCart();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
 
@@ -82,7 +82,6 @@ export default function Header() {
 
                     {/* Right Actions */}
                     <div className="flex items-center gap-2 shrink-0">
-                        {/* Cart symbol — commented out
                         <button
                             id="header-cart-trigger"
                             type="button"
@@ -100,7 +99,6 @@ export default function Header() {
                                 </span>
                             )}
                         </button>
-                        */}
 
                         {/* Mobile Menu Toggle */}
                         <button

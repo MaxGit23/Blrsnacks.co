@@ -16,6 +16,12 @@
 *   Need to ensure Inventory reservation logic correctly ties in with the Order lifecycle.
 
 ## Recent Changes
+*   **SAVE ORDER TO GOOGLE SHEETS FLOW (`frontend/src/app/cart/page.tsx`)**:
+    *   Added `frontend/src/app/api/orders/route.ts` (server-only proxy forwarding POST to `process.env.SHEETS_WEBHOOK_URL` with `Content-Type: text/plain;charset=utf-8`, `redirect: 'follow'`, 15s timeout, `response.text()` safe JSON parsing, `500` JSON error when `SHEETS_WEBHOOK_URL` is missing, and auth-wall detection).
+    *   Added `frontend/src/lib/save-order-to-sheet.ts`: `generateOrderId()` (`BLR-<8 HEX>` via `crypto.randomUUID` with `getRandomValues` fallback), `validateOrderInput()` (non-empty name, 10–13 digit phone, non-empty valid cart items), and `saveOrderToSheet()` posting to `/api/orders` (keeping the webhook URL completely private).
+    *   Restored Header Cart icon (`Header.tsx`) and PDP quantity stepper + `Add to Cart` + mobile sticky bar (`ProductDetailClient.tsx`); fixed clipped `+` icon SVG path (`M12 4.5v15m7.5-7.5h-15`) in `cart/page.tsx`.
+    *   Added minimal COD order form directly inside `/cart` Order Summary card: synchronous `submittingRef` double-submit lock + loading state, idempotent `pendingAttemptRef` reusing the same `orderId` across retries of identical drafts, preserves cart on error, clears cart on confirmed save while keeping the confirmation banner (with `orderId` and optional server reference ID) visible above `EmptyState`. Existing `Call to Order: 8892981500` button kept intact.
+    *   Added `SHEETS_WEBHOOK_URL` entry to `frontend/.env.example` (gitignored) and `frontend/.env.local`.
 *   **GOOGLE SEO, CHATGPT/GEO VISIBILITY & COLLECTION ARCHITECTURE (`blrsnacks.com`)**:
     *   Added `stripTrackingAndQueryParams()` in `frontend/src/lib/seo.ts` to strip `srsltid`, `utm_*`, `fbclid`, `gclid`, sort/filter params, and hash fragments from canonicals, `og:url`, JSON-LD URLs, and `sitemap.xml`.
     *   Added `frontend/src/lib/product-specs.ts` (SKU, oil/cooking medium, ingredient-derived allergens + shared-kitchen notice, shelf life, spice level, INR pack prices, COD/delivery window, and matching gift-box combos).

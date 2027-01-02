@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button, Skeleton, Card, EmptyState } from '@/components/ui';
 import { Container, PageHeader } from '@/components/layout';
@@ -9,6 +10,13 @@ import { useToast } from '@/components/ui/Toast';
 import { formatPrice } from '@/lib/format';
 import { getImageUrl } from '@/lib/images';
 import { trackCallToOrder } from '@/lib/analytics';
+import {
+    generateOrderId,
+    saveOrderToSheet,
+    validateOrderInput,
+    type SaveOrderResult,
+    type SheetOrderItem,
+} from '@/lib/save-order-to-sheet';
 
 export default function CartPage() {
     const { isAuthenticated } = useAuth();
@@ -52,6 +60,81 @@ export default function CartPage() {
     const deliveryFee = total >= 750 ? 0 : 50;
     const grandTotal = total + deliveryFee;
 
+    const [customerName, setCustomerName] = useState('');
+    const [phone, setPhone] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
+    const [savedOrder, setSavedOrder] = useState<(SaveOrderResult & { itemCount: number; customerName: string }) | null>(null);
+
+    // Synchronous lock prevents rapid double-clicks within the same React tick.
+    const submittingRef = useRef(false);
+    // Keep the same idempotent orderId across retries for the same draft snapshot.
+    const pendingAttemptRef = useRef<{ signature: string; orderId: string } | null>(null);
+
+    const buildSheetItems = (): SheetOrderItem[] =>
+        (cart?.items ?? []).map((item) => ({
+            name: item.variantLabel ? `${item.product.name} (${item.variantLabel})` : item.product.name,
+            qty: item.quantity,
+            price: Number(item.priceAtAdd || item.product.price),
+        }));
+
+    const handleSaveOrder = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (submittingRef.current || isSaving) return;
+
+        const items = buildSheetItems();
+        const check = validateOrderInput({ customerName, phone, items });
+        if (!check.valid) {
+            setSaveError(check.error);
+            return;
+        }
+
+        const signature = JSON.stringify({
+            customerName: check.normalizedName,
+            phone: check.normalizedPhone,
+            items,
+        });
+
+        const orderId =
+            pendingAttemptRef.current && pendingAttemptRef.current.signature === signature
+                ? pendingAttemptRef.current.orderId
+                : generateOrderId();
+        pendingAttemptRef.current = { signature, orderId };
+
+        submittingRef.current = true;
+        setIsSaving(true);
+        setSaveError(null);
+
+        try {
+            const result = await saveOrderToSheet({
+                orderId,
+                customerName: check.normalizedName,
+                phone: check.normalizedPhone,
+                items,
+            });
+
+            pendingAttemptRef.current = null;
+            setSavedOrder({
+                ...result,
+                itemCount: items.reduce((sum, i) => sum + i.qty, 0),
+                customerName: check.normalizedName,
+            });
+            setCustomerName('');
+            setPhone('');
+            // Clear cart on confirmed save; savedOrder banner stays visible above EmptyState.
+            await clearCart();
+            addToast(`Order ${result.orderId} saved`, 'success');
+        } catch (err) {
+            // Preserve cart and pendingAttemptRef.orderId so retries stay idempotent.
+            const message = err instanceof Error ? err.message : 'Could not save order. Please try again.';
+            setSaveError(message);
+            addToast(message, 'error');
+        } finally {
+            submittingRef.current = false;
+            setIsSaving(false);
+        }
+    };
+
     if (isLoading) {
         return (
             <Container className="py-8 lg:py-12">
@@ -75,13 +158,49 @@ export default function CartPage() {
             />
 
             {isEmpty ? (
-                <EmptyState
-                    icon="🛒"
-                    title="Your cart is empty"
-                    description="Looks like you haven't added any snacks yet. Browse our collection and add your favourites!"
-                    actionLabel="Browse Snacks"
-                    actionHref="/products"
-                />
+                <div className="space-y-6">
+                    {savedOrder && (
+                        <Card className="border-emerald-200 bg-emerald-50/70" padding="lg">
+                            <div className="flex items-start gap-3" role="status" aria-live="polite">
+                                <div className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                <div className="space-y-1">
+                                    <h2 className="text-lg font-bold text-emerald-950 font-display">
+                                        Order Saved — {savedOrder.orderId}
+                                    </h2>
+                                    <p className="text-sm text-emerald-900 font-body">
+                                        Thank you, {savedOrder.customerName}. We recorded {savedOrder.itemCount} item{savedOrder.itemCount !== 1 ? 's' : ''} for Cash on Delivery.
+                                    </p>
+                                    {savedOrder.serverOrderId && (
+                                        <p className="text-xs text-emerald-800 font-body">
+                                            Sheet Reference ID: <span className="font-semibold">{savedOrder.serverOrderId}</span>
+                                        </p>
+                                    )}
+                                    {(savedOrder.opaque || savedOrder.nonJsonResponse) && (
+                                        <p className="text-xs text-emerald-800 font-body">
+                                            Please share order ID <span className="font-semibold">{savedOrder.orderId}</span> if you call <a href="tel:8892981500" className="underline font-semibold">8892981500</a> to confirm your delivery slot.
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </Card>
+                    )}
+
+                    <EmptyState
+                        icon="🛒"
+                        title={savedOrder ? 'Ready for another order?' : 'Your cart is empty'}
+                        description={
+                            savedOrder
+                                ? 'Your previous order details are saved above. Browse our snacks anytime to add more.'
+                                : "Looks like you haven't added any snacks yet. Browse our collection and add your favourites!"
+                        }
+                        actionLabel="Browse Snacks"
+                        actionHref="/products"
+                    />
+                </div>
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Cart Items */}
@@ -143,7 +262,7 @@ export default function CartPage() {
                                                     aria-label="Increase quantity"
                                                 >
                                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m0-15h-15" />
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                                                     </svg>
                                                 </button>
                                             </div>
@@ -216,13 +335,77 @@ export default function CartPage() {
                                 </div>
                             )}
 
-                            <div className="mt-6">
+                            {/* Save Order to Google Sheets (idempotent, CORS preflight-free) */}
+                            <form onSubmit={handleSaveOrder} noValidate className="mt-6 pt-5 border-t border-stone-200 space-y-3">
+                                <h4 className="text-sm font-bold text-stone-900 font-display">
+                                    Save Order Details
+                                </h4>
+                                <div>
+                                    <label htmlFor="order-customer-name" className="block text-xs font-semibold text-stone-700 mb-1">
+                                        Your Name
+                                    </label>
+                                    <input
+                                        id="order-customer-name"
+                                        type="text"
+                                        value={customerName}
+                                        onChange={(e) => {
+                                            setCustomerName(e.target.value);
+                                            if (saveError) setSaveError(null);
+                                        }}
+                                        placeholder="e.g., Arjun Rao"
+                                        autoComplete="name"
+                                        disabled={isSaving}
+                                        required
+                                        className="w-full px-3.5 py-2.5 text-sm text-stone-900 bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60 transition-[border-color,box-shadow] duration-150"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="order-customer-phone" className="block text-xs font-semibold text-stone-700 mb-1">
+                                        Phone Number
+                                    </label>
+                                    <input
+                                        id="order-customer-phone"
+                                        type="tel"
+                                        inputMode="tel"
+                                        value={phone}
+                                        onChange={(e) => {
+                                            setPhone(e.target.value);
+                                            if (saveError) setSaveError(null);
+                                        }}
+                                        placeholder="e.g., 9876543210"
+                                        autoComplete="tel"
+                                        disabled={isSaving}
+                                        required
+                                        className="w-full px-3.5 py-2.5 text-sm text-stone-900 bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60 transition-[border-color,box-shadow] duration-150"
+                                    />
+                                </div>
+
+                                {saveError && (
+                                    <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                                        {saveError}
+                                    </p>
+                                )}
+
+                                <Button
+                                    id="save-order-sheet-btn"
+                                    type="submit"
+                                    variant="primary"
+                                    fullWidth
+                                    size="lg"
+                                    disabled={isSaving || isEmpty}
+                                    isLoading={isSaving}
+                                >
+                                    {isSaving ? 'Saving Order…' : 'Save Order (Cash on Delivery)'}
+                                </Button>
+                            </form>
+
+                            <div className="mt-3">
                                 <a
                                     href="tel:8892981500"
                                     onClick={() => trackCallToOrder(itemCount, grandTotal, 'cart_page')}
                                 >
-                                    <Button id="checkout-btn" variant="primary" fullWidth size="lg">
-                                        Call to Order: 8892981500
+                                    <Button id="checkout-btn" variant="outline" fullWidth size="md">
+                                        Or Call to Order: 8892981500
                                     </Button>
                                 </a>
                             </div>

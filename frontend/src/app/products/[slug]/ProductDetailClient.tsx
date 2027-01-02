@@ -35,7 +35,7 @@ export default function ProductDetailClient({
     initialProduct,
 }: ProductDetailClientProps) {
     const router = useRouter();
-    // const { addItem } = useCart();
+    const { addItem } = useCart();
 
     const [product, setProduct] = useState<Product | null>(initialProduct);
     const [isLoading, setIsLoading] = useState(!initialProduct);
@@ -330,24 +330,24 @@ export default function ProductDetailClient({
                         </div>
                     )}
 
-                    {/* Quantity & Add to Tasting Vault CTA — commented out
+                    {/* Quantity & Add to Cart CTA */}
                     <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                         <div className="flex items-center justify-between sm:justify-start border border-stone-200 rounded-xl bg-white p-1 shrink-0 h-12 shadow-xs">
                             <button
                                 type="button"
                                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                                className="w-10 h-full flex items-center justify-center text-stone-600 hover:bg-stone-100 rounded-lg text-base font-bold transition-colors active:scale-95 cursor-pointer"
+                                className="w-10 h-full flex items-center justify-center text-stone-600 hover:bg-stone-100 rounded-lg text-base font-bold transition-colors duration-150 active:scale-95 cursor-pointer"
                                 aria-label="Decrease quantity"
                             >
                                 −
                             </button>
-                            <span className="w-10 text-center font-bold text-stone-900 text-sm">
+                            <span className="w-10 text-center font-bold text-stone-900 text-sm tabular-nums">
                                 {quantity}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setQuantity((q) => q + 1)}
-                                className="w-10 h-full flex items-center justify-center text-stone-600 hover:bg-stone-100 rounded-lg text-base font-bold transition-colors active:scale-95 cursor-pointer"
+                                className="w-10 h-full flex items-center justify-center text-stone-600 hover:bg-stone-100 rounded-lg text-base font-bold transition-colors duration-150 active:scale-95 cursor-pointer"
                                 aria-label="Increase quantity"
                             >
                                 +
@@ -357,16 +357,15 @@ export default function ProductDetailClient({
                         <button
                             type="button"
                             onClick={() => addItem(product.id, quantity, activeVariant)}
-                            className="flex-1 h-12 px-6 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+                            className="pressable flex-1 h-12 px-6 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition-[background-color,box-shadow,transform] duration-150 flex items-center justify-center gap-2 cursor-pointer"
                             id="add-to-cart-btn"
                         >
                             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                             </svg>
-                            <span>Add to Tasting Vault</span>
+                            <span>Add to Cart</span>
                         </button>
                     </div>
-                    */}
 
                     {/* Efficacy & Clean-Label Badges */}
                     <div className="pt-2">
@@ -610,7 +609,7 @@ export default function ProductDetailClient({
             <CrispnessGuideModal isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
         </Container>
 
-        {/* Thumb-friendly mobile sticky bar (keeps cart/add-to-vault commented out) */}
+        {/* Thumb-friendly mobile sticky bar */}
         <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFBFA]/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 shadow-[0_-8px_24px_-8px_rgba(28,25,23,0.12)]">
             <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -621,15 +620,16 @@ export default function ProductDetailClient({
                         {activeVariant ? `${activeVariant.label} · ` : ''}Cash on Delivery
                     </div>
                 </div>
-                <a
-                    href="tel:8892981500"
-                    className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition-colors duration-150 font-body"
+                <button
+                    type="button"
+                    onClick={() => addItem(product.id, quantity, activeVariant)}
+                    className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition-colors duration-150 font-body cursor-pointer"
                 >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
                     </svg>
-                    Call to Order
-                </a>
+                    Add to Cart
+                </button>
             </div>
         </div>
         </>
