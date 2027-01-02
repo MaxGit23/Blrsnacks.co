@@ -16,6 +16,19 @@
 *   Need to ensure Inventory reservation logic correctly ties in with the Order lifecycle.
 
 ## Recent Changes
+*   **REVERT TO DEPLOYED `7467b92` + AI-VISIBILITY / SEO PAGES (`ZVA5-6EXS` GAP PLAN)**:
+    *   Reverted all uncommitted local redesign experiments back to deployed commit `7467b92` first per user request (`git checkout -- .`, deleted untracked 3D/grid/scroll/reactbits files).
+    *   **Technical SEO & Structured Data**: Centralized `SITE_URL`, `BUSINESS_INFO`, and JSON-LD builders in `frontend/src/lib/seo.ts`; fixed `generateProductSeo` relative image URLs; added XSS-safe `JsonLd.tsx`; added `sitemap.ts` (all static + 4 categories + 44 product routes) and `robots.ts` (disallowing `/admin`, `/account`, `/orders`, `/cart`, `/login`, `/register`); mounted global `FoodEstablishment` JSON-LD in `layout.tsx`.
+    *   **New AI-Citability & Conversion Landing Pages** (strictly verified repo facts; zero fabricated cut-off times, pan-India promises, prices, or reviews):
+        *   `/same-day-delivery-bangalore` (Q1): same-day Bangalore delivery overview, quick-facts strip, 3-step dispatch flow, category links, `FAQPage` + `BreadcrumbList` JSON-LD.
+        *   `/gift-boxes` (Q7 + Q8): shared `CURATED_BUNDLES` from `frontend/src/lib/curated-bundles.ts`, featured `#vault-grand` (`Grand Festive Connoisseur Trunk`) brass-kadai/pure-cow-ghee festive section, Karnataka & Kerala flavour boxes & SKU links, bulk inquiry CTA, `ItemList` + `FAQPage` + `BreadcrumbList` JSON-LD.
+        *   `/guides/palm-oil-free-south-indian-snacks` (Q2): clean-label buying guide with Reject vs. BLR Standard comparison, 6 linked cold-pressed picks, `FAQPage` + `BreadcrumbList` JSON-LD.
+    *   **Existing Page Upgrades**:
+        *   Converted `/products/[slug]/page.tsx` into a **Server Component wrapper** (`generateStaticParams` + `generateProductSeo` + `Product` & `BreadcrumbList` JSON-LD) rendering `ProductDetailClient.tsx` immediately with SSR HTML (no skeleton-only HTML for AI crawlers) while keeping live API override/fallback, commented-out price/cart/add-to-vault, and visible clean-label copy (`No Artificial Colours`).
+        *   Upgraded `/categories/[slug]/page.tsx` (Q5) with `generateCategorySeo`, category-specific intro, explicit COD/phone ordering bar, and `BreadcrumbList` + `ItemList` JSON-LD.
+        *   Updated `CuratedVaults.tsx` (imports shared `CURATED_BUNDLES`, links to `/gift-boxes#${bundle.id}`), `Footer.tsx` (`Same-Day Delivery`, `Gift Boxes`, `Palm-Oil-Free Guide`), `about/page.tsx` (`BreadcrumbList` JSON-LD + links), and `page.tsx` (quiet `How It Works` link to `/same-day-delivery-bangalore`).
+    *   **Domain switched to `https://blrsnacks.com`**: updated `SITE_URL` default in `frontend/src/lib/seo.ts`, `frontend/.env.example`, `frontend/src/app/privacy/page.tsx`, and added `**.blrsnacks.com` in `frontend/next.config.ts`.
+    *   Verified: `npx --prefix frontend tsc --noEmit -p frontend/tsconfig.json` clean, `npm --prefix frontend run build` compiled `73/73` static pages cleanly.
 *   **COMPREHENSIVE CODEBASE, ASSET & PERFORMANCE OPTIMIZATION**:
     *   **Deleted dead assets (`~498 KB`)**: removed unreferenced `public/hero-product.jpg` (`257 KB`), `public/banana-chips.jpg` (`82 KB`), unused `MabryPro-Regular.{woff,woff2}` (`159 KB`), and `src/.DS_Store`.
     *   **Compressed oversized images (`~994 KB` saved)**: resized 9 heavy catalog JPEGs (`crushed-peanut-chikki`, `omapodi-mixture`, `tomato-murukku`, `wheel-chips-spicy`, `tapioca-chips-scaled-salted`, `wheel-chips-salted`, `peanut-chikki`, `ribbion-mixture`, `salted-potato-chips`) to `900px` q=78; restored `avalakki.jpg` (`245 KB`, original was smaller); quantized `icon-512.png` (`274 KB → 50 KB`). Total `frontend/public` is now `5.6 MB` for all 44 products + hero + fonts + favicons.

@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
     <Container className="py-8 animate-fade-in">
       <PageHeader
         title="Privacy Policy"
-        description={`This Privacy Policy describes how your personal information is collected, used, and shared when you visit blrsnacks.co.`}
+        description={`This Privacy Policy describes how your personal information is collected, used, and shared when you visit blrsnacks.com.`}
       />
 
       <div className="max-w-3xl">

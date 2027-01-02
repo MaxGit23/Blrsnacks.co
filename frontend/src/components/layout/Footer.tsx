@@ -11,9 +11,10 @@ const footerLinks = {
   ],
   about: [
     { href: '/about', label: 'Our Story (ESTD 1999)' },
+    { href: '/same-day-delivery-bangalore', label: 'Same-Day Delivery' },
+    { href: '/gift-boxes', label: 'Gift Boxes' },
+    { href: '/guides/palm-oil-free-south-indian-snacks', label: 'Palm-Oil-Free Guide' },
     { href: '/#our-standards', label: 'Our Standards' },
-    { href: '/#tasting-vaults', label: 'Tasting Vaults' },
-    { href: '/#how-it-works', label: 'How It Works' },
   ],
   support: [
     { label: 'shivagst2307@gmail.com', href: 'mailto:shivagst2307@gmail.com' },

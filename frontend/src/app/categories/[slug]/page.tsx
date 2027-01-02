@@ -4,6 +4,13 @@ import { notFound } from 'next/navigation';
 import { DEMO_PRODUCTS, FALLBACK_CATEGORIES } from '@/lib/mock-products';
 import { Container, PageHeader } from '@/components/layout';
 import { ProductCard } from '@/components/products/ProductCard';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+    BUSINESS_INFO,
+    buildBreadcrumbJsonLd,
+    buildItemListJsonLd,
+    generateCategorySeo,
+} from '@/lib/seo';
 
 export function generateStaticParams() {
     return FALLBACK_CATEGORIES.map(({ slug }) => ({ slug }));
@@ -13,6 +20,13 @@ async function getCategory(slug: string) {
     return FALLBACK_CATEGORIES.find((c) => c.slug === slug);
 }
 
+const CATEGORY_COPY: Record<string, string> = {
+    chips: 'Thin-sliced banana chips fried in cold-pressed coconut oil alongside kettle-crisp potato, tapioca, and wheel chips prepared in small morning batches in Bangalore.',
+    mixtures: 'Hand-blended savoury mixtures, Kerala Spicy Mixture, Congress Kadlekai, Ribbon Mixture, and roasted moong dal — zero palm oil, zero chemical preservatives, no artificial colours.',
+    murukku: 'Hand-pressed Benne Butter Murukku, Karnataka Kodubale, Tomato Murukku, Yellow Masala Murukku, and White Chakli crafted fresh every morning with stone-ground rice flour.',
+    sweets: 'Traditional jaggery sweets and Bangalore bakery classics — Coconut Barfi, Till Ke Laddu, Peanut Chikki, Khara Cookies, and Tea Rusk made in small batches.',
+};
+
 export async function generateMetadata({
     params,
 }: {
@@ -21,10 +35,7 @@ export async function generateMetadata({
     const { slug } = await params;
     const category = await getCategory(slug);
     if (!category) return {};
-    return {
-        title: `${category.name} — Authentic Bangalore Snacks`,
-        description: `Browse our ${category.name.toLowerCase()} collection — handcrafted with authentic South Indian recipes.`,
-    };
+    return generateCategorySeo(category);
 }
 
 export default async function CategoryPage({
@@ -37,9 +48,29 @@ export default async function CategoryPage({
     if (!category) notFound();
 
     const products = DEMO_PRODUCTS.filter((p) => p.category.slug === slug);
+    const introCopy =
+        CATEGORY_COPY[slug] ??
+        `Handcrafted ${category.name.toLowerCase()} made fresh every morning in Bangalore using cold-pressed oils and whole spices.`;
+
+    const breadcrumbLd = buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Categories', path: '/categories' },
+        { name: category.name, path: `/categories/${category.slug}` },
+    ]);
+    const itemListLd = buildItemListJsonLd(
+        `${category.name} — BLR Snacks`,
+        products.map((p) => ({
+            name: p.name,
+            path: `/products/${p.slug}`,
+            image: p.images[0],
+        })),
+    );
 
     return (
         <Container className="py-8 animate-fade-in">
+            <JsonLd data={breadcrumbLd} />
+            <JsonLd data={itemListLd} />
+
             <nav aria-label="Breadcrumb" className="mb-4 text-sm text-text-tertiary">
                 <Link href="/categories" className="hover:text-brand-primary transition-colors">
                     Categories
@@ -53,6 +84,31 @@ export default async function CategoryPage({
                 description={`${products.length} handcrafted ${category.name.toLowerCase()} — made fresh with authentic South Indian recipes`}
             />
 
+            <div className="mb-8 p-5 rounded-2xl border border-stone-200 bg-[#FFFBFA] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="max-w-2xl">
+                    <p className="text-sm text-stone-700 leading-relaxed font-body">
+                        {introCopy}
+                    </p>
+                    <p className="text-xs text-stone-500 mt-2 font-body">
+                        Fresh morning batches from Kammanahalli, Bangalore · Same-day delivery · Cash on Delivery inspection · Zero palm oil &amp; zero preservatives.
+                    </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <a
+                        href={`tel:${BUSINESS_INFO.displayPhone}`}
+                        className="pressable inline-flex items-center px-4 py-2.5 rounded-full bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition-colors duration-150 font-body"
+                    >
+                        Call {BUSINESS_INFO.displayPhone} to Order
+                    </a>
+                    <Link
+                        href="/same-day-delivery-bangalore"
+                        className="pressable inline-flex items-center px-4 py-2.5 rounded-full border border-stone-300 text-stone-800 hover:bg-white text-xs font-semibold transition-colors duration-150 font-body"
+                    >
+                        Same-Day Delivery Info
+                    </Link>
+                </div>
+            </div>
+
             {products.length === 0 ? (
                 <p className="text-center text-text-secondary py-16">
                     Nothing here yet — new batches land soon.
@@ -64,6 +120,20 @@ export default async function CategoryPage({
                     ))}
                 </div>
             )}
+
+            <div className="mt-10 pt-6 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-600 font-body">
+                <span>
+                    Looking for gifts? Pair Karnataka and Kerala favourites in our curated vaults.
+                </span>
+                <div className="flex flex-wrap gap-4">
+                    <Link href="/gift-boxes" className="font-semibold text-red-700 hover:text-red-800 transition-colors duration-150">
+                        Explore Gift Boxes →
+                    </Link>
+                    <Link href="/guides/palm-oil-free-south-indian-snacks" className="font-semibold text-red-700 hover:text-red-800 transition-colors duration-150">
+                        Palm-Oil-Free Guide →
+                    </Link>
+                </div>
+            </div>
         </Container>
     );
 }

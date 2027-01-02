@@ -4,6 +4,8 @@ import './globals.css';
 import { Providers } from './providers';
 import { Header, Footer } from '@/components/layout';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE_URL, buildLocalBusinessJsonLd } from '@/lib/seo';
 
 const karla = localFont({
   src: '../../public/fonts/Karla-400-700.woff2',
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
   },
   description:
     'Cold-pressed, wood-fired, hand-shaped. Artisanal South Indian snacks crafted fresh daily in Bangalore. Zero preservatives, zero compromise.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://blrsnacks.co'),
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
@@ -66,6 +68,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${karla.variable} ${playfairDisplaySC.variable}`}>
       <body suppressHydrationWarning className="antialiased flex flex-col min-h-screen">
+        <JsonLd data={buildLocalBusinessJsonLd()} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-primary focus:text-white focus:rounded-md"

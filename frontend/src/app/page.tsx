@@ -207,6 +207,12 @@ export default function Home() {
               <p className="mt-3 text-stone-600 max-w-md mx-auto text-lg font-body">
                 No warehouses. No middlemen. Three steps from our kitchen to your table.
               </p>
+              <Link
+                href="/same-day-delivery-bangalore"
+                className="inline-block mt-3 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors duration-150 font-body"
+              >
+                Same-day Bangalore delivery details →
+              </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
               {steps.map((item, index) => (

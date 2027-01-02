@@ -1,75 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
+import { CURATED_BUNDLES } from '@/lib/curated-bundles';
 // import { useCart } from '@/context/cart-context';
-
-interface Bundle {
-    id: string;
-    title: string;
-    tagline: string;
-    description: string;
-    items: string[];
-    image: string;
-    badge: string;
-    productIdForAdd: string;
-}
-
-const CURATED_BUNDLES: Bundle[] = [
-    {
-        id: 'vault-heritage',
-        title: 'The Bangalore Heritage Box',
-        tagline: '6 Regional Masterpieces · 1 Curated Box',
-        description:
-            'A journey through Bengaluru’s golden snacking era: hand-pressed Benne Murukku, wood-fired Congress Kadlekai, thin-sliced Coconut Oil Banana Chips, crunchy Kodubale, Ribbon Mixture, and melt-in-mouth barfi.',
-        items: [
-            'Benne Butter Murukku (400g)',
-            'Classic Banana Chips (400g)',
-            'Congress Kadlekai (400g)',
-            'Karnataka Kodubale (200g)',
-            'Ribbon Mixture (200g)',
-            'Coconut Barfi (200g)',
-        ],
-        image: '/hero/chips.webp',
-        badge: 'Most Gifted',
-        productIdForAdd: 'demo-product-spicy-banana-chips',
-    },
-    {
-        id: 'vault-kaapi',
-        title: 'Evening Kaapi & Chai Vault',
-        tagline: 'The Ultimate 4 PM Tea-Time Arsenal',
-        description:
-            'Calibrated to pair with piping hot South Indian filter coffee and spiced ginger chai. Crunchy, fragrant with curry leaves, and 100% cold-pressed.',
-        items: [
-            'Spicy Nendran Chips (400g)',
-            'Benne Butter Murukku (400g)',
-            'Kerala Spicy Mixture (200g)',
-            'Plain Moong Dal (200g)',
-        ],
-        image: '/hero/murukku.webp',
-        badge: 'Connoisseur Pick',
-        productIdForAdd: 'demo-product-benne-murukku',
-    },
-    {
-        id: 'vault-grand',
-        title: 'Grand Festive Connoisseur Trunk',
-        tagline: '8 Handcrafted Sweets & Savouries',
-        description:
-            'Our largest artisanal spread. Prepared in brass kadais with pure cow ghee and cold-pressed groundnut oil. Packed in rigid gift boxes.',
-        items: [
-            'Coconut Barfi (400g)',
-            'Special Mixture (400g)',
-            'Classic Banana Chips (400g)',
-            'Tomato Murukku (200g)',
-            'Bakarwadi (200g)',
-            'Till Ke Laddu (200g)',
-            'Masala Peanuts (200g)',
-            'Butter Rusk (200g)',
-        ],
-        image: '/hero/sweets.webp',
-        badge: 'Free Express Shipping',
-        productIdForAdd: 'demo-product-bakarwadi',
-    },
-];
 
 export function CuratedVaults() {
     // const { addItem, openCart } = useCart();
@@ -92,9 +26,17 @@ export function CuratedVaults() {
                             Multi-Pack Bundles. Zero Compromise.
                         </h2>
                     </div>
-                    <p className="text-stone-600 text-sm sm:text-base max-w-sm leading-relaxed font-body">
-                        Wood-fired favourites packed together for 4 PM filter coffee rituals, gifting, and pantry restocks.
-                    </p>
+                    <div className="max-w-sm">
+                        <p className="text-stone-600 text-sm sm:text-base leading-relaxed font-body">
+                            Wood-fired favourites packed together for 4 PM filter coffee rituals, gifting, and pantry restocks.
+                        </p>
+                        <Link
+                            href="/gift-boxes"
+                            className="inline-block mt-2 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors duration-150 font-body"
+                        >
+                            Explore gift boxes &amp; festive trunks →
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Bundle Cards Grid */}
@@ -148,6 +90,16 @@ export function CuratedVaults() {
                                         ))}
                                     </div>
                                 </div>
+                            </div>
+
+                            <div className="px-6 pb-6 pt-2">
+                                <Link
+                                    href={`/gift-boxes#${bundle.id}`}
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors duration-150 font-body"
+                                >
+                                    <span>View box details</span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
                             </div>
 
                             {/* Add Vault to Cart — commented out

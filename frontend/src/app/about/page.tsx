@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { generateSeoMetadata } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, generateSeoMetadata } from '@/lib/seo';
 import { Container } from '@/components/layout';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata = generateSeoMetadata({
     title: 'Our Story — ESTD 1999',
@@ -37,8 +38,14 @@ const PILLARS = [
 ];
 
 export default function AboutPage() {
+    const breadcrumbLd = buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Our Story', path: '/about' },
+    ]);
+
     return (
         <div className="bg-[#FFFBFA]">
+            <JsonLd data={breadcrumbLd} />
             {/* Heritage Hero */}
             <section className="relative overflow-hidden bg-[#14110F] text-white py-20 lg:py-28">
                 <div aria-hidden="true" className="grain-overlay" />
@@ -152,6 +159,18 @@ export default function AboutPage() {
                             >
                                 shivagst2307@gmail.com
                             </a>
+                        </div>
+
+                        <div className="mt-8 pt-6 border-t border-stone-200 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-red-700 font-body">
+                            <Link href="/same-day-delivery-bangalore" className="hover:text-red-800 transition-colors duration-150">
+                                Same-Day Bangalore Delivery →
+                            </Link>
+                            <Link href="/gift-boxes" className="hover:text-red-800 transition-colors duration-150">
+                                Karnataka &amp; Kerala Gift Boxes →
+                            </Link>
+                            <Link href="/guides/palm-oil-free-south-indian-snacks" className="hover:text-red-800 transition-colors duration-150">
+                                Palm-Oil-Free Guide →
+                            </Link>
                         </div>
                     </div>
                 </Container>
