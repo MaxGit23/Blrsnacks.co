@@ -14,7 +14,8 @@ const footerLinks = {
     { href: '/same-day-delivery-bangalore', label: 'Same-Day Delivery' },
     { href: '/gift-boxes', label: 'Gift Boxes' },
     { href: '/guides/palm-oil-free-south-indian-snacks', label: 'Palm-Oil-Free Guide' },
-    { href: '/#our-standards', label: 'Our Standards' },
+    { href: '/guides/monsoon-storage-and-crispness', label: 'Humidity Storage Guide' },
+    { href: '/faq', label: 'FAQ' },
   ],
   support: [
     { label: 'shivagst2307@gmail.com', href: 'mailto:shivagst2307@gmail.com' },

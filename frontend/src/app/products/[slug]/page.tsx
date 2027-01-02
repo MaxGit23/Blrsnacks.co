@@ -7,6 +7,7 @@ import {
     buildProductJsonLd,
     generateProductSeo,
 } from '@/lib/seo';
+import { deriveProductSpecs } from '@/lib/product-specs';
 import { fetchProductForSeo } from '@/lib/seo-catalog';
 import ProductDetailClient from './ProductDetailClient';
 
@@ -54,13 +55,15 @@ export default async function ProductDetailPage({
         { name: product.name, path: `/products/${product.slug}` },
     ]);
 
+    const specs = deriveProductSpecs(product);
     const productLd = buildProductJsonLd({
         name: product.name,
         slug: product.slug,
         description: product.description,
         images: product.images,
         categoryName: product.category?.name,
-        price: Number(product.price),
+        sku: specs.sku,
+        price: specs.startingPriceInr,
         inStock: product.isPublished !== false,
     });
 

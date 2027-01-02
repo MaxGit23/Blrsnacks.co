@@ -1,28 +1,33 @@
 import type { MetadataRoute } from 'next';
 import { FALLBACK_CATEGORIES } from '@/lib/mock-products';
-import { CANONICAL_SITE_URL } from '@/lib/seo';
+import { CANONICAL_SITE_URL, stripTrackingAndQueryParams } from '@/lib/seo';
 import { fetchActiveProductsForSeo } from '@/lib/seo-catalog';
 
 export const revalidate = 3600;
 
+function canonicalUrl(path: string): string {
+    return `${CANONICAL_SITE_URL}${stripTrackingAndQueryParams(path)}`;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = CANONICAL_SITE_URL;
     const products = await fetchActiveProductsForSeo();
 
     const staticRoutes: MetadataRoute.Sitemap = [
-        { url: `${baseUrl}/`, changeFrequency: 'weekly', priority: 1 },
-        { url: `${baseUrl}/products`, changeFrequency: 'weekly', priority: 0.9 },
-        { url: `${baseUrl}/categories`, changeFrequency: 'weekly', priority: 0.8 },
-        { url: `${baseUrl}/same-day-delivery-bangalore`, changeFrequency: 'monthly', priority: 0.9 },
-        { url: `${baseUrl}/gift-boxes`, changeFrequency: 'monthly', priority: 0.9 },
-        { url: `${baseUrl}/guides/palm-oil-free-south-indian-snacks`, changeFrequency: 'monthly', priority: 0.8 },
-        { url: `${baseUrl}/batch-specials`, changeFrequency: 'weekly', priority: 0.7 },
-        { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.7 },
-        { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+        { url: canonicalUrl('/'), changeFrequency: 'weekly', priority: 1 },
+        { url: canonicalUrl('/products'), changeFrequency: 'weekly', priority: 0.9 },
+        { url: canonicalUrl('/categories'), changeFrequency: 'weekly', priority: 0.8 },
+        { url: canonicalUrl('/same-day-delivery-bangalore'), changeFrequency: 'monthly', priority: 0.9 },
+        { url: canonicalUrl('/gift-boxes'), changeFrequency: 'monthly', priority: 0.9 },
+        { url: canonicalUrl('/guides/palm-oil-free-south-indian-snacks'), changeFrequency: 'monthly', priority: 0.8 },
+        { url: canonicalUrl('/guides/monsoon-storage-and-crispness'), changeFrequency: 'monthly', priority: 0.75 },
+        { url: canonicalUrl('/faq'), changeFrequency: 'monthly', priority: 0.8 },
+        { url: canonicalUrl('/batch-specials'), changeFrequency: 'weekly', priority: 0.7 },
+        { url: canonicalUrl('/about'), changeFrequency: 'monthly', priority: 0.7 },
+        { url: canonicalUrl('/privacy'), changeFrequency: 'yearly', priority: 0.3 },
     ];
 
     const categoryRoutes: MetadataRoute.Sitemap = FALLBACK_CATEGORIES.map((category) => ({
-        url: `${baseUrl}/categories/${category.slug}`,
+        url: canonicalUrl(`/categories/${category.slug}`),
         changeFrequency: 'weekly',
         priority: 0.85,
     }));
@@ -30,10 +35,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const seen = new Set<string>();
     const productRoutes: MetadataRoute.Sitemap = [];
     for (const product of products) {
-        if (!product.slug || seen.has(product.slug)) continue;
-        seen.add(product.slug);
+        const cleanSlug = stripTrackingAndQueryParams(`/products/${product.slug}`);
+        if (!product.slug || seen.has(cleanSlug)) continue;
+        seen.add(cleanSlug);
         productRoutes.push({
-            url: `${baseUrl}/products/${product.slug}`,
+            url: `${CANONICAL_SITE_URL}${cleanSlug}`,
             lastModified: product.createdAt ? new Date(product.createdAt) : undefined,
             changeFrequency: 'monthly',
             priority: 0.7,

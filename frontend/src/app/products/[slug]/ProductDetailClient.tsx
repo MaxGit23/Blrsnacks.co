@@ -22,6 +22,8 @@ import { formatPrice } from '@/lib/format';
 import { getImageUrl } from '@/lib/images';
 import { useCart } from '@/context/cart-context';
 import { trackViewItem } from '@/lib/analytics';
+import { deriveProductSpecs } from '@/lib/product-specs';
+import { SHOW_PUBLIC_PRICES } from '@/lib/seo';
 
 interface ProductDetailClientProps {
     slug: string;
@@ -109,6 +111,7 @@ export default function ProductDetailClient({
     if (!product) return null;
 
     const artisan = getProductArtisanDetails(product);
+    const specs = deriveProductSpecs(product);
     const variants: ProductVariant[] | undefined =
         isDemo ? (product as DemoProduct).variants : undefined;
     const activeVariant = variants?.[variantIdx];
@@ -442,6 +445,96 @@ export default function ProductDetailClient({
                         </div>
                     </div>
 
+                    {/* Extractable Plain-Text Product Specifications (for buyers & AI answer engines) */}
+                    <section aria-labelledby="product-specs-heading" className="rounded-xl border border-stone-200 overflow-hidden bg-white">
+                        <div className="px-4 py-3 bg-stone-50 border-b border-stone-200">
+                            <h2 id="product-specs-heading" className="text-xs font-bold uppercase tracking-wider text-stone-800">
+                                Product Specifications
+                            </h2>
+                        </div>
+                        <table className="w-full text-left text-xs font-body border-collapse">
+                            <tbody>
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="w-2/5 px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">SKU</th>
+                                    <td className="px-4 py-2.5 text-stone-800">{specs.sku}</td>
+                                </tr>
+                                {SHOW_PUBLIC_PRICES && (
+                                    <tr className="border-b border-stone-100">
+                                        <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Starting Price (INR)</th>
+                                        <td className="px-4 py-2.5 text-stone-900 font-semibold">
+                                            {formatPrice(activePrice)}
+                                            {activeVariant ? ` (${activeVariant.label})` : ''}
+                                        </td>
+                                    </tr>
+                                )}
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Net Weight Options</th>
+                                    <td className="px-4 py-2.5 text-stone-800">
+                                        {SHOW_PUBLIC_PRICES
+                                            ? specs.netWeightSummary
+                                            : variants && variants.length > 0
+                                                ? variants.map((v) => v.label).join(' · ')
+                                                : 'Standard pack'}
+                                    </td>
+                                </tr>
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Oil / Cooking Medium</th>
+                                    <td className="px-4 py-2.5 text-stone-800">{specs.oilType}</td>
+                                </tr>
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Ingredients</th>
+                                    <td className="px-4 py-2.5 text-stone-800 leading-relaxed">{artisan.ingredients}</td>
+                                </tr>
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Allergens</th>
+                                    <td className="px-4 py-2.5 text-stone-800 leading-relaxed">
+                                        {specs.allergens.join(', ')}. {specs.sharedKitchenNote}
+                                    </td>
+                                </tr>
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Shelf Life</th>
+                                    <td className="px-4 py-2.5 text-stone-800">{specs.shelfLife}</td>
+                                </tr>
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Spice Level</th>
+                                    <td className="px-4 py-2.5 text-stone-800">{specs.spiceLabel}</td>
+                                </tr>
+                                <tr className="border-b border-stone-100">
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Payment (COD)</th>
+                                    <td className="px-4 py-2.5 text-stone-800">{specs.paymentSummary}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" className="px-4 py-2.5 font-semibold text-stone-700 align-top bg-stone-50/40">Bengaluru Delivery</th>
+                                    <td className="px-4 py-2.5 text-stone-800 leading-relaxed">{specs.deliveryWindow}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    {/* Curated Combo / Gift Box Cross-Links */}
+                    {specs.matchingBundles.length > 0 && (
+                        <div className="rounded-xl border border-stone-200 bg-[#FFFBFA] p-4">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 block mb-2">
+                                Available in Curated Gift Boxes
+                            </span>
+                            <div className="space-y-2">
+                                {specs.matchingBundles.map((bundle) => (
+                                    <Link
+                                        key={bundle.id}
+                                        href={`/gift-boxes#${bundle.id}`}
+                                        className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-white border border-stone-200/80 hover:border-red-300 transition-colors duration-150"
+                                    >
+                                        <div className="min-w-0">
+                                            <div className="text-xs font-bold text-stone-900 truncate font-display">{bundle.title}</div>
+                                            <div className="text-[11px] text-stone-500 truncate">{bundle.tagline}</div>
+                                        </div>
+                                        <span className="text-xs font-semibold text-red-700 shrink-0">View →</span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                     {/* Express Delivery & Service Details */}
                     <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-2.5">
                         {[
@@ -477,6 +570,12 @@ export default function ProductDetailClient({
                             </Link>
                             <Link href="/guides/palm-oil-free-south-indian-snacks" className="hover:text-red-800 transition-colors">
                                 Palm-oil-free snacks guide →
+                            </Link>
+                            <Link href="/guides/monsoon-storage-and-crispness" className="hover:text-red-800 transition-colors">
+                                Monsoon storage guide →
+                            </Link>
+                            <Link href="/faq" className="hover:text-red-800 transition-colors">
+                                Ordering &amp; allergen FAQ →
                             </Link>
                         </div>
                     </div>

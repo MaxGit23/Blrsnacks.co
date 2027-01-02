@@ -18,7 +18,7 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE_URL = resolveSiteUrl();
-export const SHOW_PUBLIC_PRICES = process.env.NEXT_PUBLIC_SHOW_PRICES === 'true';
+export const SHOW_PUBLIC_PRICES = process.env.NEXT_PUBLIC_SHOW_PRICES !== 'false';
 const DEFAULT_DESCRIPTION = 'Cold-pressed, wood-fired, hand-shaped. Artisanal South Indian snacks crafted fresh daily in Bangalore. Zero preservatives, zero compromise.';
 
 export const BUSINESS_INFO = {
@@ -42,11 +42,29 @@ export const BUSINESS_INFO = {
     ],
 } as const;
 
+/**
+ * Strips query parameters (srsltid, utm_*, fbclid, gclid, sort, filter, etc.)
+ * and hash fragments so tracking URLs never leak into canonicals, OG URLs, or sitemaps.
+ */
+export function stripTrackingAndQueryParams(pathOrUrl: string): string {
+    const trimmed = pathOrUrl.trim();
+    const isAbsolute = trimmed.startsWith('http://') || trimmed.startsWith('https://');
+    const url = new URL(trimmed, CANONICAL_SITE_URL);
+    url.search = '';
+    url.hash = '';
+    const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
+    if (isAbsolute) {
+        return `${url.origin}${pathname}`;
+    }
+    return pathname;
+}
+
 export function toAbsoluteUrl(pathOrUrl: string): string {
     if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
-        return pathOrUrl;
+        return stripTrackingAndQueryParams(pathOrUrl);
     }
-    return `${SITE_URL}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
+    const cleanPath = stripTrackingAndQueryParams(pathOrUrl);
+    return `${SITE_URL}${cleanPath}`;
 }
 
 interface SeoOptions {
@@ -60,7 +78,8 @@ interface SeoOptions {
 export function generateSeoMetadata(options: SeoOptions): Metadata {
     const title = `${options.title} | ${SITE_NAME}`;
     const description = options.description ?? DEFAULT_DESCRIPTION;
-    const url = `${SITE_URL}${options.path ?? ''}`;
+    const cleanPath = stripTrackingAndQueryParams(options.path ?? '/');
+    const url = `${SITE_URL}${cleanPath}`;
     const image = options.image ? toAbsoluteUrl(options.image) : `${SITE_URL}/blr-snacks-logo.webp`;
 
     return {
@@ -105,12 +124,14 @@ export function generateProductSeo(product: {
             path: `/products/${product.slug}`,
             image: product.images[0],
         }),
-        other: {
-            /* PRICE HIDDEN
-            'product:price:amount': String(product.price),
-            'product:price:currency': 'INR',
-            */
-        },
+        ...(SHOW_PUBLIC_PRICES
+            ? {
+                  other: {
+                      'product:price:amount': String(product.price),
+                      'product:price:currency': 'INR',
+                  },
+              }
+            : {}),
     };
 }
 
@@ -226,6 +247,7 @@ export function buildProductJsonLd(product: {
     description: string;
     images: string[];
     categoryName?: string;
+    sku?: string;
     price?: number;
     inStock?: boolean;
 }) {
@@ -241,6 +263,7 @@ export function buildProductJsonLd(product: {
         '@type': 'Product',
         name: product.name,
         description: product.description,
+        ...(product.sku ? { sku: product.sku } : {}),
         url: productUrl,
         image: product.images.map(toAbsoluteUrl),
         brand: {
@@ -248,8 +271,6 @@ export function buildProductJsonLd(product: {
             name: SITE_NAME,
         },
         ...(product.categoryName ? { category: product.categoryName } : {}),
-        // Google requires Offer.price to match visibly rendered prices.
-        // Enable NEXT_PUBLIC_SHOW_PRICES=true once PRICE HIDDEN JSX blocks are restored.
         ...(includeOffer
             ? {
                   offers: {
@@ -261,8 +282,18 @@ export function buildProductJsonLd(product: {
                           product.inStock === false
                               ? 'https://schema.org/OutOfStock'
                               : 'https://schema.org/InStock',
+                      itemCondition: 'https://schema.org/NewCondition',
                       seller: {
                           '@id': `${SITE_URL}/#organization`,
+                      },
+                      acceptedPaymentMethod: 'http://purl.org/goodrelations/v1#Cash',
+                      shippingDetails: {
+                          '@type': 'OfferShippingDetails',
+                          shippingDestination: {
+                              '@type': 'DefinedRegion',
+                              addressCountry: 'IN',
+                              addressRegion: 'KA',
+                          },
                       },
                   },
               }

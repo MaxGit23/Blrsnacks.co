@@ -7,10 +7,12 @@ import { ProductCard } from '@/components/products/ProductCard';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
     BUSINESS_INFO,
+    SHOW_PUBLIC_PRICES,
     buildBreadcrumbJsonLd,
     buildItemListJsonLd,
     generateCategorySeo,
 } from '@/lib/seo';
+import { deriveProductSpecs } from '@/lib/product-specs';
 
 export function generateStaticParams() {
     return FALLBACK_CATEGORIES.map(({ slug }) => ({ slug }));
@@ -114,20 +116,68 @@ export default async function CategoryPage({
                     Nothing here yet — new batches land soon.
                 </p>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {products.map((product) => (
-                        <ProductCard key={product.id} product={product} />
-                    ))}
-                </div>
+                <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {products.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                        ))}
+                    </div>
+
+                    <section className="mt-14" aria-labelledby="category-specs-heading">
+                        <h2 id="category-specs-heading" className="text-xl sm:text-2xl font-bold font-display text-stone-900 mb-4">
+                            {category.name} Quick Reference
+                        </h2>
+                        <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+                            <table className="w-full text-left text-xs sm:text-sm font-body border-collapse min-w-[620px]">
+                                <thead className="bg-stone-50 border-b border-stone-200">
+                                    <tr>
+                                        <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-stone-700">Snack</th>
+                                        <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-stone-700">
+                                            {SHOW_PUBLIC_PRICES ? 'Pack Sizes & Price (INR)' : 'Pack Sizes'}
+                                        </th>
+                                        <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-stone-700">Oil / Medium</th>
+                                        <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-stone-700">Spice</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {products.map((product) => {
+                                        const specs = deriveProductSpecs(product);
+                                        const packOnly = product.variants.map((v) => v.label).join(' · ');
+                                        return (
+                                            <tr key={product.id} className="border-b border-stone-100 last:border-b-0">
+                                                <td className="px-4 py-3 font-semibold">
+                                                    <Link href={`/products/${product.slug}`} className="text-red-700 hover:text-red-800 hover:underline transition-colors duration-150">
+                                                        {product.name}
+                                                    </Link>
+                                                </td>
+                                                <td className="px-4 py-3 text-stone-700">
+                                                    {SHOW_PUBLIC_PRICES ? specs.netWeightSummary : packOnly}
+                                                </td>
+                                                <td className="px-4 py-3 text-stone-700">{specs.oilType}</td>
+                                                <td className="px-4 py-3 text-stone-700">{specs.spiceLabel}</td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </>
             )}
 
             <div className="mt-10 pt-6 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-600 font-body">
                 <span>
-                    Looking for gifts? Pair Karnataka and Kerala favourites in our curated vaults.
+                    Looking for gifts or storage advice? Explore our curated vaults and care guides.
                 </span>
                 <div className="flex flex-wrap gap-4">
                     <Link href="/gift-boxes" className="font-semibold text-red-700 hover:text-red-800 transition-colors duration-150">
-                        Explore Gift Boxes →
+                        Gift Boxes →
+                    </Link>
+                    <Link href="/faq" className="font-semibold text-red-700 hover:text-red-800 transition-colors duration-150">
+                        FAQ →
+                    </Link>
+                    <Link href="/guides/monsoon-storage-and-crispness" className="font-semibold text-red-700 hover:text-red-800 transition-colors duration-150">
+                        Humidity Storage Guide →
                     </Link>
                     <Link href="/guides/palm-oil-free-south-indian-snacks" className="font-semibold text-red-700 hover:text-red-800 transition-colors duration-150">
                         Palm-Oil-Free Guide →
