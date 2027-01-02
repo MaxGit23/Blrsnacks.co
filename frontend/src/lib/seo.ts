@@ -1,7 +1,24 @@
 import type { Metadata } from 'next';
 
 export const SITE_NAME = 'BLR Snacks';
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://blrsnacks.com').replace(/\/$/, '');
+export const CANONICAL_SITE_URL = 'https://blrsnacks.com';
+
+function resolveSiteUrl(): string {
+    const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    if (!raw) return CANONICAL_SITE_URL;
+    const cleaned = raw.replace(/\/$/, '');
+    // Guard against legacy Vercel alias or accidental http:// leaking into production canonicals/sitemaps
+    if (
+        process.env.NODE_ENV === 'production' &&
+        (cleaned.includes('blrsnacks-co.vercel.app') || cleaned.startsWith('http://'))
+    ) {
+        return CANONICAL_SITE_URL;
+    }
+    return cleaned;
+}
+
+export const SITE_URL = resolveSiteUrl();
+export const SHOW_PUBLIC_PRICES = process.env.NEXT_PUBLIC_SHOW_PRICES === 'true';
 const DEFAULT_DESCRIPTION = 'Cold-pressed, wood-fired, hand-shaped. Artisanal South Indian snacks crafted fresh daily in Bangalore. Zero preservatives, zero compromise.';
 
 export const BUSINESS_INFO = {
@@ -109,32 +126,50 @@ export function generateCategorySeo(category: {
 }
 
 export function buildLocalBusinessJsonLd() {
+    const logoUrl = toAbsoluteUrl('/blr-snacks-logo.webp');
     return {
         '@context': 'https://schema.org',
-        '@type': 'FoodEstablishment',
-        '@id': `${SITE_URL}/#organization`,
-        name: BUSINESS_INFO.name,
-        url: SITE_URL,
-        logo: toAbsoluteUrl('/blr-snacks-logo.webp'),
-        image: toAbsoluteUrl('/blr-snacks-logo.webp'),
-        description: DEFAULT_DESCRIPTION,
-        foundingDate: BUSINESS_INFO.foundingYear,
-        telephone: BUSINESS_INFO.telephone,
-        email: BUSINESS_INFO.email,
-        servesCuisine: ['South Indian', 'Karnataka', 'Kerala'],
-        paymentAccepted: BUSINESS_INFO.paymentAccepted,
-        currenciesAccepted: BUSINESS_INFO.currenciesAccepted,
-        address: {
-            '@type': 'PostalAddress',
-            addressLocality: BUSINESS_INFO.locality,
-            addressRegion: BUSINESS_INFO.region,
-            addressCountry: BUSINESS_INFO.country,
-        },
-        areaServed: {
-            '@type': 'City',
-            name: BUSINESS_INFO.areaServed,
-        },
-        sameAs: [...BUSINESS_INFO.sameAs],
+        '@graph': [
+            {
+                '@type': 'Organization',
+                '@id': `${SITE_URL}/#organization`,
+                name: BUSINESS_INFO.name,
+                legalName: BUSINESS_INFO.legalName,
+                url: SITE_URL,
+                logo: logoUrl,
+                foundingDate: BUSINESS_INFO.foundingYear,
+                email: BUSINESS_INFO.email,
+                telephone: BUSINESS_INFO.telephone,
+                sameAs: [...BUSINESS_INFO.sameAs],
+            },
+            {
+                '@type': ['LocalBusiness', 'FoodEstablishment'],
+                '@id': `${SITE_URL}/#localbusiness`,
+                name: BUSINESS_INFO.name,
+                url: SITE_URL,
+                image: logoUrl,
+                logo: logoUrl,
+                description: DEFAULT_DESCRIPTION,
+                foundingDate: BUSINESS_INFO.foundingYear,
+                telephone: BUSINESS_INFO.telephone,
+                email: BUSINESS_INFO.email,
+                servesCuisine: ['South Indian', 'Karnataka', 'Kerala', 'Bakery'],
+                paymentAccepted: BUSINESS_INFO.paymentAccepted,
+                currenciesAccepted: BUSINESS_INFO.currenciesAccepted,
+                parentOrganization: { '@id': `${SITE_URL}/#organization` },
+                address: {
+                    '@type': 'PostalAddress',
+                    addressLocality: BUSINESS_INFO.locality,
+                    addressRegion: BUSINESS_INFO.region,
+                    addressCountry: BUSINESS_INFO.country,
+                },
+                areaServed: {
+                    '@type': 'City',
+                    name: BUSINESS_INFO.areaServed,
+                },
+                sameAs: [...BUSINESS_INFO.sameAs],
+            },
+        ],
     };
 }
 
@@ -191,18 +226,46 @@ export function buildProductJsonLd(product: {
     description: string;
     images: string[];
     categoryName?: string;
+    price?: number;
+    inStock?: boolean;
 }) {
+    const productUrl = toAbsoluteUrl(`/products/${product.slug}`);
+    const includeOffer =
+        SHOW_PUBLIC_PRICES &&
+        typeof product.price === 'number' &&
+        Number.isFinite(product.price) &&
+        product.price > 0;
+
     return {
         '@context': 'https://schema.org',
         '@type': 'Product',
         name: product.name,
         description: product.description,
-        url: toAbsoluteUrl(`/products/${product.slug}`),
+        url: productUrl,
         image: product.images.map(toAbsoluteUrl),
         brand: {
             '@type': 'Brand',
             name: SITE_NAME,
         },
         ...(product.categoryName ? { category: product.categoryName } : {}),
+        // Google requires Offer.price to match visibly rendered prices.
+        // Enable NEXT_PUBLIC_SHOW_PRICES=true once PRICE HIDDEN JSX blocks are restored.
+        ...(includeOffer
+            ? {
+                  offers: {
+                      '@type': 'Offer',
+                      url: productUrl,
+                      priceCurrency: 'INR',
+                      price: String(product.price),
+                      availability:
+                          product.inStock === false
+                              ? 'https://schema.org/OutOfStock'
+                              : 'https://schema.org/InStock',
+                      seller: {
+                          '@id': `${SITE_URL}/#organization`,
+                      },
+                  },
+              }
+            : {}),
     };
 }

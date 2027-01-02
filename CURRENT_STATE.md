@@ -16,6 +16,14 @@
 *   Need to ensure Inventory reservation logic correctly ties in with the Order lifecycle.
 
 ## Recent Changes
+*   **SEO, INDEXING & DOMAIN MIGRATION AUDIT (`blrsnacks.com`)**:
+    *   Added `frontend/src/lib/seo-catalog.ts` (2.5s `AbortSignal.timeout` + `revalidate: 3600` + safe fallback to `DEMO_PRODUCTS`) so `sitemap.ts` and `/products/[slug]/page.tsx` dynamically fetch active NestJS products when `NEXT_PUBLIC_API_URL` is configured without failing builds if the backend is slow/offline.
+    *   Updated `frontend/src/app/sitemap.ts` (`revalidate = 3600`, deduplicated slugs, `lastModified`, strictly `https://blrsnacks.com/...`) and `frontend/src/app/robots.ts` (`allow: ['/', '/products']`, explicit `disallow` for `/api/`, `/checkout/`, `/cart/`, `/account/`, `/admin/`, `/orders/`, `/login`, `/register`, sitemap `https://blrsnacks.com/sitemap.xml`).
+    *   Upgraded `frontend/src/lib/seo.ts`: added `CANONICAL_SITE_URL` + production guard against legacy `blrsnacks-co.vercel.app` / `http://` overrides; upgraded global JSON-LD to `@graph` (`Organization` + `['LocalBusiness', 'FoodEstablishment']` for Bengaluru); added `Offer` (`INR`, `InStock`, `url`, `seller`) to `buildProductJsonLd` gated on `NEXT_PUBLIC_SHOW_PRICES === 'true'` so hidden prices don't trigger Google structured-data mismatch penalties.
+    *   Added Server Component `layout.tsx` metadata with self-referencing canonicals for `/products` and `/categories` (avoided putting `canonical: '/'` in root `layout.tsx`, which would mis-canonicalize child routes); widened `ProductDetailClient` `initialProduct` prop so live API products also SSR cleanly without skeletons.
+    *   Added `308` host redirect in `frontend/next.config.ts` (`blrsnacks-co.vercel.app` → `https://blrsnacks.com/:path*`).
+    *   Cleaned leftover `blrsnacks.co` URLs in `.env.example`, `backend/.env.example`, `docker-compose.yml`, and `backend/src/main.ts` Swagger description.
+    *   Verified: `npx --prefix frontend tsc --noEmit -p frontend/tsconfig.json` clean, `npm --prefix frontend run build` compiled `73/73` static pages cleanly.
 *   **REVERT TO DEPLOYED `7467b92` + AI-VISIBILITY / SEO PAGES (`ZVA5-6EXS` GAP PLAN)**:
     *   Reverted all uncommitted local redesign experiments back to deployed commit `7467b92` first per user request (`git checkout -- .`, deleted untracked 3D/grid/scroll/reactbits files).
     *   **Technical SEO & Structured Data**: Centralized `SITE_URL`, `BUSINESS_INFO`, and JSON-LD builders in `frontend/src/lib/seo.ts`; fixed `generateProductSeo` relative image URLs; added XSS-safe `JsonLd.tsx`; added `sitemap.ts` (all static + 4 categories + 44 product routes) and `robots.ts` (disallowing `/admin`, `/account`, `/orders`, `/cart`, `/login`, `/register`); mounted global `FoodEstablishment` JSON-LD in `layout.tsx`.

@@ -23,7 +23,7 @@ services:
       JWT_REFRESH_EXPIRES_IN_SECONDS: ${JWT_REFRESH_EXPIRES_IN_SECONDS:-604800}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      FRONTEND_URL: ${FRONTEND_URL:-https://blrsnacks.co}
+      FRONTEND_URL: ${FRONTEND_URL:-https://blrsnacks.com}
     ports:
       - "3001:3001"
     volumes:

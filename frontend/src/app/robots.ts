@@ -1,15 +1,29 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/seo';
+import { CANONICAL_SITE_URL } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
     return {
         rules: [
             {
                 userAgent: '*',
-                allow: '/',
-                disallow: ['/admin', '/account', '/orders', '/cart', '/login', '/register'],
+                allow: ['/', '/products'],
+                disallow: [
+                    '/api/',
+                    '/checkout/',
+                    '/checkout',
+                    '/cart/',
+                    '/cart',
+                    '/account/',
+                    '/account',
+                    '/admin/',
+                    '/admin',
+                    '/orders/',
+                    '/orders',
+                    '/login',
+                    '/register',
+                ],
             },
         ],
-        sitemap: `${SITE_URL}/sitemap.xml`,
+        sitemap: `${CANONICAL_SITE_URL}/sitemap.xml`,
     };
 }

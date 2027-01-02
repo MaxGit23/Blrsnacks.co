@@ -63,7 +63,17 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  /* ─── Redirects (e.g. trailing slash normalization) ──────────────────────── */
+  /* ─── Redirects (legacy deployment host + trailing slash normalization) ───── */
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'blrsnacks-co.vercel.app' }],
+        destination: 'https://blrsnacks.com/:path*',
+        permanent: true,
+      },
+    ];
+  },
   trailingSlash: false,
 
   /* ─── Environment validation at build time ───────────────────────────────── */

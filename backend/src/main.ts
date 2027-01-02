@@ -43,7 +43,7 @@ async function bootstrap() {
   if (configService.get<string>('NODE_ENV') !== 'production') {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('BLR Snacks API')
-      .setDescription('API documentation for blrsnacks.co')
+      .setDescription('API documentation for blrsnacks.com')
       .setVersion('1.0')
       .addCookieAuth('access_token')
       .build();

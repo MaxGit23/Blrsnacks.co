@@ -25,7 +25,7 @@ import { trackViewItem } from '@/lib/analytics';
 
 interface ProductDetailClientProps {
     slug: string;
-    initialProduct: DemoProduct | null;
+    initialProduct: Product | DemoProduct | null;
 }
 
 export default function ProductDetailClient({
@@ -38,7 +38,7 @@ export default function ProductDetailClient({
     const [product, setProduct] = useState<Product | null>(initialProduct);
     const [isLoading, setIsLoading] = useState(!initialProduct);
     const [selectedImage, setSelectedImage] = useState(0);
-    const [isDemo, setIsDemo] = useState(Boolean(initialProduct));
+    const [isDemo, setIsDemo] = useState(Boolean(initialProduct && 'variants' in initialProduct));
     const [variantIdx, setVariantIdx] = useState(0);
     const [quantity, setQuantity] = useState(1);
     const [showIngredients, setShowIngredients] = useState(true);
@@ -78,7 +78,7 @@ export default function ProductDetailClient({
                 const demo = initialProduct ?? findDemoProductBySlug(slug);
                 if (demo) {
                     setProduct(demo);
-                    setIsDemo(true);
+                    setIsDemo('variants' in demo);
                 } else {
                     router.push('/products');
                 }

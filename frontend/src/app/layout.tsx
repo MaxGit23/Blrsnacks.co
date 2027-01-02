@@ -47,6 +47,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     siteName: 'BLR Snacks',
+    url: SITE_URL,
     locale: 'en_IN',
     type: 'website',
   },
